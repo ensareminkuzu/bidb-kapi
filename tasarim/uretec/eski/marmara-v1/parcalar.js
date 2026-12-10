@@ -1,0 +1,142 @@
+/* ===== PARÇA KÜTÜPHANESİ: gerçek binaya uygun eleman biçimleri =====
+   Gerçek bilgiler (değiştirme): ön duvar BETON, oda kapısı ALÜMİNYUM, masa AHŞAP, kapı cam + alüminyum mekanizma.
+   Her parça sahne koordinatlarında çizilir; konumlar ve işlevler özgün sahneyle aynıdır (bkz. CLAUDE.md).
+   Renkler CSS değişkenlerinden gelir (--wall, --alu1, --alu2, --desk-*, --acc, --x1..--x6, --sg ...). */
+const B={};
+
+/* --- duvar: her zaman beton; yalnızca yüzey işlemi değişir --- */
+const wallExtras=(i,o)=>(o.serit?`<rect x="-80" y="150" width="560" height="6" fill="var(--x3)"/><rect x="-80" y="156" width="560" height="1.2" fill="var(--x1)"/>`:'')
+ +(o.led?`<rect x="-80" y="247.6" width="560" height="1" fill="var(--acc)" opacity=".7"/><rect class="nl" x="-80" y="245" width="560" height="5" fill="var(--acc)" filter="url(#wl${i})" opacity="0"/><defs>${glow('wl'+i)}</defs>`:'');
+B.wall={
+ /* brüt beton: kalıp derzleri ve bağlantı delikleri */
+ brut:(i,o={})=>`<defs>${noise('a'+i,'.85',3)}${noise('b'+i,'.018',11)}<pattern id="pj${i}" width="120" height="60" patternUnits="userSpaceOnUse"><path d="M0 .3H120M.3 0V60" stroke="#000" stroke-opacity=".1" stroke-width=".8" fill="none"/><path d="M0 1.2H120M1.2 0V60" stroke="#fff" stroke-opacity=".08" stroke-width=".5" fill="none"/>${[[15,15],[105,15],[15,45],[105,45]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#000" fill-opacity=".24"/><circle cx="${x+.4}" cy="${y+.5}" r="1.3" fill="#fff" fill-opacity=".08"/>`).join('')}</pattern></defs>${ov(W,'a'+i,.35)}${ov(W,'b'+i,.32)}<rect ${W} fill="url(#pj${i})"/>${wallExtras(i,o)}`,
+ /* düz prefabrik beton panel: büyük derzler */
+ panel:(i,o={})=>`<defs>${noise('a'+i,'.9',4)}${noise('b'+i,'.012',8)}<pattern id="pj${i}" width="150" height="126" patternUnits="userSpaceOnUse"><path d="M0 .6H150M.6 0V126" stroke="#000" stroke-opacity=".22" stroke-width="1.2" fill="none"/><path d="M0 1.6H150M1.6 0V126" stroke="#fff" stroke-opacity=".12" stroke-width=".6" fill="none"/></pattern></defs>${ov(W,'a'+i,.22)}${ov(W,'b'+i,.35)}<rect ${W} fill="url(#pj${i})"/>${wallExtras(i,o)}`,
+ /* ahşap kalıp izli beton: yatay tahta izleri */
+ kalip:(i,o={})=>`<defs>${noise('a'+i,'.6 .05',5)}${noise('b'+i,'.015',9)}<pattern id="pj${i}" width="240" height="54" patternUnits="userSpaceOnUse">${[.05,.12,.02,.09,.15,.04].map((op,k)=>`<rect y="${k*9}" width="240" height="9" fill="#000" fill-opacity="${op}"/><rect y="${k*9}" width="240" height=".5" fill="#000" fill-opacity=".18"/>`).join('')}<path d="M70 0V27M180 27V54M130 0V9" stroke="#000" stroke-opacity=".12" stroke-width=".5"/></pattern></defs><rect ${W} fill="url(#pj${i})" opacity=".7"/>${ov(W,'a'+i,.35)}${ov(W,'b'+i,.3)}${wallExtras(i,o)}`,
+ /* kumlanmış beton: agrega taneleri görünür */
+ kum:(i,o={})=>`<defs>${cnoise('a'+i,'.9',3,'0 0 0 0 .15 0 0 0 0 .14 0 0 0 0 .13 12 0 0 0 -7.4')}${cnoise('c'+i,'.7',7,'0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .9 12 0 0 0 -7.6')}${noise('b'+i,'.02',9)}</defs><rect ${W} filter="url(#a${i})" opacity=".4"/><rect ${W} filter="url(#c${i})" opacity=".22"/>${ov(W,'b'+i,.3)}<path d="M-80 126H480M84 -20V252" stroke="#000" stroke-opacity=".14" stroke-width=".7"/>${wallExtras(i,o)}`,
+ /* modüler beton panel: yerleşke cephesindeki dikey kaplama ızgarası gibi 60×120 derzler */
+ modul:(i,o={})=>`<defs>${noise('a'+i,'.9',4)}${noise('b'+i,'.014',8)}<pattern id="pj${i}" width="60" height="120" patternUnits="userSpaceOnUse"><path d="M0 .5H60M.5 0V120" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/><path d="M0 1.4H60M1.4 0V120" stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none"/></pattern></defs>${ov(W,'a'+i,.2)}${ov(W,'b'+i,.32)}<rect ${W} fill="url(#pj${i})"/>${wallExtras(i,o)}`,
+ /* perdahlı (düz) beton: yumuşak bulut lekeleri */
+ cila:(i,o={})=>`<defs>${noise('a'+i,'.006 .01',6)}${noise('b'+i,'.035',2)}${noise('c'+i,'1',4)}</defs>${ov(W,'a'+i,.4)}${ov(W,'b'+i,.18)}${ov(W,'c'+i,.1)}<path d="M84 -20V252" stroke="#000" stroke-opacity=".08" stroke-width=".5"/>${wallExtras(i,o)}`
+};
+
+/* --- zemin --- */
+B.floor={
+ cila:i=>`<defs>${noise('f'+i,'.035',8)}${noise('g'+i,'.9',3)}</defs>${ov(FR,'f'+i,.4)}${ov(FR,'g'+i,.14)}`,
+ terrazzo:i=>`<defs>${cnoise('t'+i,'.8',3,'0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 14 0 0 0 -8.8')}${cnoise('u'+i,'.6',9,'0 0 0 0 .98 0 0 0 0 .97 0 0 0 0 .95 14 0 0 0 -8.6')}${noise('g'+i,'.03',8)}</defs><rect ${FR} filter="url(#t${i})" opacity=".5"/><rect ${FR} filter="url(#u${i})" opacity=".5"/>${ov(FR,'g'+i,.15)}`,
+ porselen:i=>`<defs>${noise('f'+i,'.02',8)}${noise('g'+i,'.8',3)}</defs>${ov(FR,'f'+i,.2)}${ov(FR,'g'+i,.08)}`,
+ epoksi:i=>`<defs>${noise('f'+i,'.008',8)}</defs>${ov(FR,'f'+i,.18)}`,
+ vinil:i=>`<defs>${noise('f'+i,'1',3)}${cnoise('t'+i,'.7',5,'0 0 0 0 .3 0 0 0 0 .32 0 0 0 0 .35 14 0 0 0 -9')}</defs>${ov(FR,'f'+i,.18)}<rect ${FR} filter="url(#t${i})" opacity=".3"/>`,
+ granit:i=>`<defs>${cnoise('t'+i,'.9',3,'0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .08 12 0 0 0 -7')}${cnoise('u'+i,'.9',9,'0 0 0 0 .85 0 0 0 0 .83 0 0 0 0 .8 12 0 0 0 -7.6')}</defs><rect ${FR} filter="url(#t${i})" opacity=".5"/><rect ${FR} filter="url(#u${i})" opacity=".45"/>`
+};
+
+/* --- kapı mekanizması: alüminyum kutu (renk --alu1/--alu2) --- */
+B.hdr=(i,o={})=>`<defs>${hgrad('ha'+i,'--alu1','--alu2')}${vgrad('hv'+i,'--alu2','--alu1','--alu2')}${noise('hb'+i,'.003 .9',5)}${glow('gl'+i)}</defs><rect ${HD} rx="1.2" fill="url(#ha${i})"/>${ov(HD,'hb'+i,.22)}<rect x="-10" y="3" width="450" height=".9" fill="#fff" opacity=".45"/><rect x="-10" y="21.8" width="450" height="1.2" fill="#000" opacity=".2"/><rect x="-10" y="3" width="4.5" height="20" rx="1.2" fill="var(--c-dframe)" opacity=".75"/><rect x="435.5" y="3" width="4.5" height="20" rx="1.2" fill="var(--c-dframe)" opacity=".75"/><rect x="390" y="8.5" width="24" height="6" rx="1" fill="#000" opacity=".08"/>`
+ +(o.sensor?`<rect x="284" y="6.5" width="24" height="12.5" rx="2.4" fill="#2a2f35"/><rect x="287" y="9" width="18" height="7.5" rx="1.4" fill="#10151a"/><circle cx="296" cy="12.7" r="2" fill="#38424c"/><circle cx="295.5" cy="12.2" r=".6" fill="#fff" opacity=".3"/>`:'')
+ +(o.sacak?`<defs><linearGradient id="sg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect x="-60" y="24" width="560" height="12" fill="url(#sg${i})"/><rect x="-14" y="19.5" width="458" height="4.5" rx=".6" fill="var(--alu2)"/><rect x="-14" y="19.5" width="458" height=".6" fill="#fff" opacity=".15"/>`:'')
+ +(o.led?`<rect x="-6" y="21" width="442" height="1.2" fill="var(--acc)" opacity=".75"/><rect class="nl" x="-6" y="19.5" width="442" height="4" fill="var(--acc)" filter="url(#gl${i})" opacity="0"/>`:'');
+
+/* --- kablo kanalı (okuyucudan mekanizmaya, x=-5 hattı) --- */
+B.cond={
+ kanal:i=>`<rect x="-8" y="23" width="6" height="93" fill="url(#hv${i})" stroke="#000" stroke-opacity=".18" stroke-width=".35"/><line x1="-5" y1="23" x2="-5" y2="116" stroke="#000" stroke-opacity=".12" stroke-width=".35"/>`,
+ yuvarlak:i=>`<rect x="-6.6" y="23" width="3.2" height="93" rx="1.6" fill="url(#hv${i})" stroke="#000" stroke-opacity=".16" stroke-width=".35"/>${rp(3,k=>`<rect x="-7.8" y="${44+k*26}" width="5.6" height="2" rx=".7" fill="var(--alu2)"/>`)}`
+};
+
+/* --- kart okuyucu (merkez x=-5, LED -5,140 değişmez) ---
+   GERÇEK CİHAZ = B.rdr.gercek: dikey dikdörtgen, koyu lacivert/siyah parlak ön yüz, yuvarlak köşeler,
+   üstte mavi LCD ekran (yazı ve saat), ortada temassız kart simgesi, altta marka yazısı. Tüm tasarımlarda bu kullanılır. */
+B.rdr={
+ gercek:i=>`<defs><linearGradient id="rs${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f95f5"/><stop offset="1" stop-color="#1769d1"/></linearGradient><linearGradient id="rk${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2338"/><stop offset="1" stop-color="#0c1020"/></linearGradient></defs>
+  <rect x="-16.6" y="113" width="25" height="34" rx="2.6" fill="#000" opacity=".18"/>
+  <rect x="-17.5" y="112" width="25" height="34" rx="2.6" fill="url(#rk${i})" stroke="#000" stroke-opacity=".45" stroke-width=".35"/>
+  <polygon points="-16.6,113 -4,113 -16.6,128" fill="#fff" opacity=".07"/>
+  <rect class="nl" x="-15" y="114" width="20" height="12" rx="1" fill="#3a9cf5" filter="url(#gl${i})" opacity="0"/>
+  <rect x="-13.2" y="115.4" width="16.4" height="9.4" rx=".6" fill="url(#rs${i})"/>
+  <rect x="-13.2" y="115.4" width="16.4" height="1" fill="#fff" opacity=".18"/>
+  <rect x="-9.4" y="117.8" width="8.8" height="2" rx=".4" fill="#fff" opacity=".95"/>
+  <rect x="-11" y="121.4" width="12" height=".55" fill="#fff" opacity=".7"/><rect x="-10.4" y="122.7" width="10.8" height=".55" fill="#fff" opacity=".7"/>
+  <ellipse cx="-5" cy="132.4" rx="5.6" ry="3.4" fill="none" stroke="#c6ccd8" stroke-opacity=".8" stroke-width=".45"/>
+  <path d="M-8.4 131.2a1.6 1.6 0 0 1 0 2.4M-9.4 130.4a2.8 2.8 0 0 1 0 4M-10.4 129.7a4 4 0 0 1 0 5.4" fill="none" stroke="#c6ccd8" stroke-opacity=".85" stroke-width=".4" stroke-linecap="round"/>
+  <rect x="-6.2" y="130.2" width="4.6" height="3.4" rx=".4" fill="none" stroke="#c6ccd8" stroke-opacity=".85" stroke-width=".4" transform="rotate(-12 -3.9 131.9)"/>
+  <rect x="-8" y="143" width="6" height=".9" rx=".4" fill="#c6ccd8" opacity=".55"/>`,
+ siyahcam:i=>`<rect x="-14.5" y="113" width="19" height="35" rx="3" fill="#0e0f11"/><polygon points="-13.5,114 -3,114 -13.5,131" fill="#fff" opacity=".07"/><circle cx="-5" cy="127" r="5.6" fill="none" stroke="var(--acc)" stroke-width="1"/><circle class="nl" cx="-5" cy="127" r="5.6" fill="none" stroke="var(--acc)" stroke-width="2.6" filter="url(#gl${i})" opacity="0"/><path d="M-7.2 127.6a2.2 2.2 0 0 1 4.4 0M-8.4 127.6a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".5"/>`,
+ alu:(i,o={})=>`<rect x="-14.6" y="113.6" width="19.2" height="34.4" rx="2" fill="#000" opacity=".15"/><rect x="-15" y="113" width="19.2" height="34.4" rx="2" fill="url(#ha${i})" stroke="#000" stroke-opacity=".2" stroke-width=".35"/><rect x="-12.4" y="115.6" width="14" height="${o.tus?8:14}" rx="1" fill="#15181b"/><path d="M-7.6 ${o.tus?121:124}a2.4 2.4 0 0 1 5.2 0M-6.4 ${o.tus?122:125}a1.1 1.1 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".45"/>`+(o.tus?rp(9,k=>`<rect x="${-11.9+(k%3)*4.6}" y="${126+Math.floor(k/3)*3.2}" width="3.6" height="2.4" rx=".5" fill="#fff" fill-opacity=".85" stroke="#000" stroke-opacity=".25" stroke-width=".2"/>`):''),
+ beyaz:i=>`<rect x="-13.4" y="115.8" width="18" height="32" rx="5" fill="#000" opacity=".1"/><rect x="-14" y="115" width="18" height="32" rx="5" fill="#f7f7f5" stroke="#000" stroke-opacity=".14" stroke-width=".4"/><circle cx="-5" cy="127" r="5.4" fill="none" stroke="#c9ccd0" stroke-width="1.1"/><path d="M-7 125.6a2.8 2.8 0 0 1 4 0M-6 127a1.4 1.4 0 0 1 2 0" fill="none" stroke="#9aa0a6" stroke-width=".6" stroke-linecap="round"/>`
+};
+
+/* --- masa: her zaman AHŞAP ve DOLU ÖN PANELLİ → yalnızca B.desk.panel kullan (gerçek masa). ayakli/citali/blok arşiv, kullanma --- */
+const deskGrain=(i,shapes)=>`<defs>${noise('dg'+i,'.5 .025',5,1)}</defs><g filter="url(#dg${i})" opacity=".5" style="mix-blend-mode:overlay">${shapes}</g>`;
+B.desk={
+ panel:i=>`<rect x="${DF}" fill="var(--desk-front)"/><polygon points="${DS}" fill="var(--desk-side)"/><polygon points="${DT}" fill="var(--desk-top)"/>${deskGrain(i,`<rect x="${DF}"/><polygon points="${DS}"/><polygon points="${DT}"/>`)}<rect x="199.4" y="179.9" width="22.7" height="2.7" fill="var(--desk-edge)"/><polygon points="222.1,179.9 230.1,174.9 230.1,177.4 222.1,182.6" fill="var(--desk-edge)"/><rect x="196" y="182.6" width="26.1" height="1" fill="#000" opacity=".15"/><rect x="196" y="228.4" width="26.1" height="3.5" fill="#000" opacity=".28"/>`,
+ ayakli:i=>`<rect x="196" y="176" width="40" height="40.3" fill="var(--c-bback)"/><polygon points="196,216.3 234.6,216.3 211.3,245.4 196,245.4" fill="var(--c-bfloor)"/><ellipse cx="219" cy="229" rx="13" ry="2" fill="#000" opacity=".16"/><g stroke="var(--alu2)" stroke-width="1.2" stroke-linecap="round"><line x1="214" y1="183" x2="214" y2="231"/><line x1="221" y1="183" x2="221" y2="231.5"/><line x1="228.6" y1="178.5" x2="228.6" y2="223"/></g><rect x="213" y="184" width="16" height="7" fill="var(--desk-side)" opacity=".9"/><polygon points="199.4,179.4 222.1,179.4 230.1,174.4 209.8,174.4" fill="var(--desk-top)"/><rect x="199.4" y="179.4" width="22.7" height="3.4" fill="var(--desk-edge)"/><polygon points="222.1,179.4 230.1,174.4 230.1,177.8 222.1,182.8" fill="var(--desk-edge)"/>${deskGrain(i,`<polygon points="199.4,179.4 222.1,179.4 230.1,174.4 209.8,174.4"/><rect x="199.4" y="179.4" width="22.7" height="3.4"/>`)}`,
+ citali:i=>`<rect x="196" y="183" width="34.1" height="49" fill="var(--c-ndeep)"/>${rp(10,k=>`<rect x="${196.4+k*2.6}" y="183" width="1.8" height="48.9" fill="var(--desk-front)"/>`)}<polygon points="222.1,231.9 230.1,221.9 230.1,178 222.1,183" fill="var(--desk-side)"/><polygon points="${DT}" fill="var(--desk-top)"/><rect x="199.4" y="179.9" width="22.7" height="3.1" fill="var(--desk-edge)"/><polygon points="222.1,179.9 230.1,174.9 230.1,178 222.1,183" fill="var(--desk-edge)"/>${deskGrain(i,`<polygon points="${DT}"/><polygon points="222.1,231.9 230.1,221.9 230.1,178 222.1,183"/>`)}`,
+ blok:i=>`<rect x="196" y="186" width="24" height="42" fill="var(--desk-side)"/><polygon points="220,228 228,218 228,182 220,186" fill="var(--desk-side)"/><polygon points="220,228 228,218 228,182 220,186" fill="#000" opacity=".25"/><rect x="196" y="228" width="26.1" height="3.9" fill="#000" opacity=".35"/><polygon points="199.4,178.4 222.1,178.4 230.1,173.4 209.8,173.4" fill="var(--desk-top)"/><rect x="199.4" y="178.4" width="22.7" height="7.6" fill="var(--desk-front)"/><polygon points="222.1,178.4 230.1,173.4 230.1,181 222.1,186" fill="var(--desk-side)"/>${deskGrain(i,`<rect x="199.4" y="178.4" width="22.7" height="7.6"/><rect x="196" y="186" width="24" height="42"/><polygon points="199.4,178.4 222.1,178.4 230.1,173.4 209.8,173.4"/>`)}`
+};
+
+/* --- oda kapısı: her zaman ALÜMİNYUM; kol özgün sahneden gelir --- */
+B.room=(i,v)=>`<defs><linearGradient id="ra${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--alu2)"/><stop offset=".55" style="stop-color:var(--alu1)"/><stop offset="1" style="stop-color:var(--alu2)"/></linearGradient>${noise('rb'+i,'.9 .004',5,1)}</defs><polygon points="${RD}" fill="url(#ra${i})"/><polygon points="${RD}" filter="url(#rb${i})" opacity=".22" style="mix-blend-mode:overlay"/><polygon points="${RP(361,370,.02,.98)}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".45"/>`
+ +(v==='cizgili'?[.25,.5,.75].map(f=>`<line x1="361" y1="${RY(361,f)}" x2="370" y2="${RY(370,f)}" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>`).join(''):'')
+ +(v==='camli'?`<polygon points="${RP(363.2,368.6,.12,.44)}" fill="#dde8ee" opacity=".9" stroke="var(--alu2)" stroke-width=".6"/><polygon points="${RP(363.8,366,.14,.3)}" fill="#fff" opacity=".35"/>`:'')
+ +(v==='dikey'?`<polygon points="${RP(366.4,368.4,.06,.62)}" fill="#dde8ee" opacity=".9" stroke="var(--alu2)" stroke-width=".5"/>`:'');
+
+/* --- acil çıkış tabelası kutusu (yeşil pano değişmez) --- */
+B.exit={
+ kutu:i=>`<rect x="244.4" y="86.4" width="28.2" height="12.2" rx="1.2" fill="url(#ha${i})" stroke="#000" stroke-opacity=".2" stroke-width=".35"/>`,
+ ince:i=>`<rect x="244.6" y="86.6" width="27.8" height="11.8" rx=".6" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width=".4"/><line x1="249" y1="86.6" x2="249" y2="84" stroke="var(--alu2)" stroke-width=".4"/><line x1="268" y1="86.6" x2="268" y2="84" stroke="var(--alu2)" stroke-width=".4"/>`
+};
+
+/* --- temsili karekod: kapıyı açmak için camdaki etiket. Okunabilir değil (yalnızca görünüm).
+   21×21 modül, üç köşe bulucu kare, sabit tohumlu sözde rastgele veri; beyaz etiket, x=296 ortalı, y≈140..164 --- */
+const QR=(()=>{const N=21,m=[];let r=7331;const rnd=()=>(r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const fin=(x,y)=>{for(let j=0;j<7;j++)for(let k=0;k<7;k++){const e=j==0||j==6||k==0||k==6,c=j>=2&&j<=4&&k>=2&&k<=4;if(e||c)m.push([x+k,y+j])}};
+ const inF=(x,y)=>(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);
+ fin(0,0);fin(14,0);fin(0,14);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(inF(x,y))continue;if((y==6&&x%2==0)||(x==6&&y%2==0)){m.push([x,y]);continue}if(y==6||x==6)continue;if(rnd()<.48)m.push([x,y])}
+ return m})();
+const qrSvg=(cx,top,u)=>{const N=21,w=N*u,x0=cx-w/2,p=2.2*u;
+ return `<rect x="${(x0-p).toFixed(2)}" y="${(top-p).toFixed(2)}" width="${(w+2*p).toFixed(2)}" height="${(w+2*p).toFixed(2)}" rx="${(1.2*u).toFixed(2)}" fill="#fff" fill-opacity=".96"/><path d="${QR.map(([x,y])=>`M${(x0+x*u).toFixed(2)} ${(top+y*u).toFixed(2)}h${u}v${u}h-${u}z`).join('')}" fill="#0f1a2a"/>`};
+
+/* --- cam kapı: çerçeve, güvenlik işareti, tabela, kol (hepsi kapıyla kayar) --- */
+B.door={
+ frame:(i,t)=>({
+  cercevesiz:`<rect x="201" y="24" width="190" height="4.5" fill="url(#ha${i})"/><rect x="201" y="247.5" width="190" height="4.5" fill="url(#ha${i})"/>`,
+  ince:`<rect x="202.3" y="25.3" width="187.4" height="225.4" fill="none" stroke="var(--alu1)" stroke-width="2.6"/><rect x="203.6" y="26.6" width="184.8" height="222.8" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".4"/>`,
+  tam:`<rect x="204" y="27" width="184" height="222" fill="none" stroke="var(--alu1)" stroke-width="6"/><rect x="201" y="24" width="190" height="228" fill="none" stroke="#000" stroke-opacity=".15" stroke-width=".5"/><rect x="201" y="232" width="190" height="20" fill="url(#ha${i})"/><rect x="201" y="232" width="190" height=".8" fill="#000" opacity=".2"/>`
+ })[t],
+ manif:(i,t)=>({
+  qr:qrSvg(296,142,1.05),
+  yok:'',
+  /* imza: çizgi yerine, göz hizasında başlığı tamamlayan küçük aralıklı yazı (kurum adı ve kuruluş yılı) */
+  imza:`<text class="imza" style="font-size:4.3px;letter-spacing:1.7px" x="296" y="160" text-anchor="middle" font-family="'Segoe UI Variable','Segoe UI',sans-serif" font-size="4.3" font-weight="600" letter-spacing="1.7" fill="var(--sg)" opacity=".62">MARMARA ÜNİVERSİTESİ · 1883</text>`,
+  nokta:`<defs><pattern id="mn${i}" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#fff" fill-opacity=".85"/></pattern></defs><rect x="201" y="156" width="190" height="4" fill="url(#mn${i})"/>`,
+  serit:`<rect x="201" y="155" width="190" height="5" fill="#fff" opacity=".55"/><rect x="201" y="162.5" width="190" height="1.4" fill="#fff" opacity=".5"/>`,
+  kumlama:`<defs><linearGradient id="mk${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="201" y="146" width="190" height="24" fill="url(#mk${i})"/>`,
+  kafes:`<defs><pattern id="mq${i}" width="5" height="5" patternUnits="userSpaceOnUse"><rect x="1.3" y="1.3" width="2.4" height="2.4" fill="#fff" fill-opacity=".8"/></pattern></defs><rect x="201" y="155" width="190" height="5" fill="url(#mq${i})"/><rect x="201" y="162" width="190" height=".8" fill="var(--x3)" opacity=".8"/>`,
+  cizgi:`<rect x="201" y="157" width="190" height="1.8" fill="var(--x3)" opacity=".9"/>`
+ })[t],
+ sign:(i,t,o={})=>({
+  buzlu:`<rect x="201" y="98" width="190" height="34" fill="var(--frost)" opacity=".85"/><rect x="201" y="98" width="190" height=".6" fill="#fff" opacity=".5"/><rect x="201" y="131.4" width="190" height=".6" fill="#000" opacity=".08"/>`,
+  plaka:`<rect x="228" y="100" width="136" height="30" rx="1" fill="url(#ha${i})"/>${ov('x="228" y="100" width="136" height="30"','hb'+i,.25)}<rect x="228" y="100" width="136" height="30" rx="1" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".4"/>`+(o.bar?`<rect x="228" y="100" width="3.4" height="30" fill="var(--acc)"/>`:''),
+  panel:`<rect x="224" y="98" width="144" height="34" rx="2" fill="var(--x1)"/><rect x="224" y="98" width="144" height="34" rx="2" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".5"/>`+(o.line?`<rect x="224" y="128.6" width="144" height="3.4" fill="var(--x3)"/>`:''),
+  isikli:`<rect class="nl" x="224" y="96" width="144" height="38" rx="4" fill="#fff" filter="url(#gl${i})" opacity="0"/><rect x="228" y="99" width="136" height="31" rx="2" fill="var(--x5)"/>${[[231,102],[361,102],[231,127],[361,127]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#b9c0c6" stroke="#7d858c" stroke-width=".3"/>`).join('')}`,
+  /* kafes: yerleşke girişindeki delikli taş/metal kafesten; kenarlarda kare delikli bant, ortada düz kurum paneli */
+  kafes:`<defs><pattern id="kf${i}" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><rect x=".7" y=".7" width="1.8" height="1.8" fill="var(--x5)"/></pattern></defs><rect x="201" y="98" width="190" height="34" fill="url(#kf${i})" opacity=".75"/><rect x="201" y="98" width="190" height=".6" fill="var(--x5)" opacity=".8"/><rect x="201" y="131.4" width="190" height=".6" fill="var(--x5)" opacity=".8"/><rect x="230" y="99.6" width="132" height="30.8" rx="1" fill="var(--x1)"/>`+(o.line?`<rect x="230" y="127.4" width="132" height="3" fill="var(--x3)"/>`:''),
+  harf:(o.line?`<rect x="270" y="131.6" width="52" height="1.2" fill="var(--x3)"/>`:'')
+ })[t],
+ handle:(i,t)=>({
+  boru:`<rect x="376.6" y="126" width="3.4" height="2" fill="var(--x2)"/><rect x="376.6" y="212" width="3.4" height="2" fill="var(--x2)"/><rect x="379.6" y="118" width="3" height="104" rx="1.5" fill="var(--x2)"/><rect x="380.2" y="120" width=".7" height="100" fill="#fff" opacity=".25"/>`,
+  yassi:`<rect x="376.4" y="136" width="2.8" height="2" fill="var(--x2)"/><rect x="376.4" y="202" width="2.8" height="2" fill="var(--x2)"/><rect x="379" y="128" width="3" height="84" rx=".6" fill="var(--x2)"/>`,
+  D:`<path d="M375 150H380.5V196H375" fill="none" stroke="var(--x2)" stroke-width="2.4" stroke-linejoin="round"/>`
+ })[t]
+};
+
+/* tasarım tarifinden SK girişi üretir */
+const mkSK=c=>({
+ wall:i=>B.wall[c.wall](i,c.wo||{}), floor:i=>B.floor[c.floor](i), hdr:i=>B.hdr(i,c.ho||{}),
+ cond:i=>B.cond[c.cond](i), rdr:i=>B.rdr[c.rdr](i,c.ro||{}), desk:i=>B.desk[c.desk](i),
+ room:i=>B.room(i,c.room), exit:i=>B.exit[c.exit](i),
+ dback:i=>B.door.sign(i,c.sign,c.so||{})+B.door.manif(i,c.manif),
+ dfront:i=>B.door.frame(i,c.frame)+B.door.handle(i,c.handle),
+ txt:c.txt, gs:0});

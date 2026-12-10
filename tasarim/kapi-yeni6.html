@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapı kontrolü · altı yeni tasarım</title>
+<meta name="claude:search" content="Sürgülü cam kapıyı uzaktan açıp kapatan masaüstü uygulaması için sıfırdan hazırlanmış altı tasarım: üç 2D (İsviçre tipografik, neumorfik yumuşak, koyu cam) ve üç 3D (izometrik, CSS 3B mimari perspektif, sinematik gece). Hepsinde Kapıyı aç / Kapıyı kapat butonları ve çalışan kapı animasyonu var.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eceef1;--ink:#16181b;--mute:#62666d;--line:#d8dbe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.grp{margin:44px 0 0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.size{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px 40px;padding-block:36px;border-top:1px solid var(--line)}
+.grp+.size{border-top:0;padding-top:16px}
+.side p{color:var(--mute);margin:10px 0;font-size:15px}
+.side dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:14px}
+.side dt{color:var(--mute)}.side dd{margin:0}
+.scale{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:860px){.size{grid-template-columns:minmax(0,1fr)}}
+.fit{position:relative;width:100%}
+.frame{position:absolute;left:0;top:0;transform-origin:0 0;width:760px;height:600px}
+
+/* ortak pencere */
+.win{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.win button{font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.win button:disabled{cursor:default}
+.win button svg{width:18px;height:18px;flex:none}
+.win button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.msg{display:grid}.msg>*{grid-area:1/1;margin:0;transition:opacity .35s}
+.msg [data-toast]{opacity:0}.win.toast .msg [data-toast]{opacity:1}.win.toast .msg [data-hint]{opacity:0}
+.wc{display:flex;gap:14px;opacity:.6;font-size:12px;letter-spacing:0}
+
+/* ============ 1 · İsviçre tipografik ============ */
+.w1{background:#f7f6f2;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;border:1px solid #d6d3ca;box-shadow:0 18px 40px rgba(20,20,20,.12)}
+.t1{display:flex;gap:16px;align-items:baseline;padding:16px 26px 12px;border-bottom:2px solid #111;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.t1 b{font-size:13px;letter-spacing:.04em}.t1 .wc{margin-left:auto}
+.g1{flex:1;display:grid;grid-template-columns:250px 1fr;min-height:0}
+.l1{padding:24px 26px 26px;border-right:1px solid #111;display:flex;flex-direction:column}
+.lab1{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6f6d67}
+.st1{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.035em;margin-top:10px;transition:color .3s}
+.w1:not([data-ph=closed]) .st1{color:#e63312}
+.m1{margin-top:22px;font-size:13.5px;line-height:1.5}
+.m1 [data-toast]{border-left:3px solid #e63312;padding-left:10px}
+.b1{margin-top:auto;display:grid;gap:10px}
+.b1 button{justify-content:space-between;height:54px;padding:0 18px;border-radius:0;font-weight:700;font-size:15px;transition:background .2s,color .2s}
+.o1{background:#111;color:#fff;border:0}.o1:hover:not(:disabled){background:#e63312}
+.c1{background:transparent;color:#111;border:2px solid #111}.c1:hover:not(:disabled){background:#111;color:#fff}
+.b1 button:disabled{opacity:.3}
+.c1.send,.c1.done{opacity:1!important}.c1.send{background:#111;color:#fff}.c1.done{background:#e63312;border-color:#e63312;color:#fff}
+.r1{padding:16px 20px 12px;display:flex;min-height:0}.r1 svg{width:100%;height:100%}
+.cap1{font:700 8.5px "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;fill:#111}
+
+/* ============ 2 · Neumorfik ============ */
+.w2{background:#e3e7ee;color:#3d4656;font-family:"Segoe UI Variable","Segoe UI",Inter,sans-serif;border-radius:24px;padding:14px 34px 26px;box-shadow:0 20px 44px rgba(90,100,120,.25)}
+.t2{display:flex;align-items:center;justify-content:space-between;height:50px}
+.ttl2{font-weight:600;font-size:15px;color:#66708a;width:140px}
+.chip2{display:flex;align-items:center;gap:10px;padding:9px 20px;border-radius:999px;box-shadow:inset 3px 3px 7px #c3c9d4,inset -3px -3px 7px #fff;font-size:15px;font-weight:600}
+.w2 .wc{width:140px;justify-content:flex-end}
+.led2{display:block;width:9px;height:9px;border-radius:50%;background:#e5484d;color:#e5484d;box-shadow:0 0 8px currentColor}
+.well2{position:relative;height:330px;margin-top:14px;border-radius:28px;box-shadow:inset 9px 9px 18px #c1c7d1,inset -9px -9px 18px #fff;overflow:hidden}
+.rail2{position:absolute;left:188px;width:432px;top:24px;height:14px;border-radius:7px;box-shadow:inset 3px 3px 5px #c1c7d1,inset -3px -3px 5px #fff}
+.rd2{position:absolute;left:146px;top:148px;width:36px;height:56px;border-radius:13px;background:#e3e7ee;box-shadow:5px 5px 10px #c1c7d1,-5px -5px 10px #fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 11px}
+.rd2 s{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 2px 2px 4px #c1c7d1,inset -2px -2px 4px #fff}
+.op2{position:absolute;left:408px;top:56px;width:182px;bottom:0;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(#edf0f5,#d9dee7);box-shadow:inset 7px 7px 16px #b6bdc8,inset -5px -5px 12px #f6f8fb}
+.bk2{position:absolute;left:58px;right:58px;top:84px;bottom:66px;border-radius:9px;background:#f6f8fb;box-shadow:0 0 34px 10px rgba(255,255,255,.85)}
+.ex2{position:absolute;left:66px;top:70px;width:22px;height:8px;border-radius:2px;background:#2fbf71;box-shadow:0 0 8px rgba(47,191,113,.6)}
+.fl2{position:absolute;left:0;right:0;bottom:0;height:66px;background:linear-gradient(transparent,rgba(170,178,192,.28))}
+.dr2{position:absolute;left:402px;top:50px;width:194px;height:284px;border-radius:22px 22px 6px 6px;background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.75);box-shadow:9px 9px 20px rgba(140,150,168,.45),-7px -7px 16px rgba(255,255,255,.75);backdrop-filter:blur(1.5px);will-change:transform}
+.fb2{position:absolute;left:0;right:0;top:96px;padding:10px 0;text-align:center;font-weight:600;font-size:13px;line-height:1.35;background:rgba(255,255,255,.5);color:#4a5466}
+.hd2{position:absolute;right:15px;top:132px;width:7px;height:54px;border-radius:4px;background:#e3e7ee;box-shadow:2px 2px 4px #b7bec9,-2px -2px 4px #fff}
+.m2{text-align:center;margin:20px 0 0;font-size:13.5px;color:#6a7385;min-height:42px}.m2 [data-toast]{color:#2f6fd6}
+.b2{display:flex;justify-content:center;gap:26px;margin-top:auto}
+.b2 button{width:236px;height:58px;border:0;border-radius:999px;background:#e3e7ee;box-shadow:7px 7px 14px #c1c7d1,-7px -7px 14px #fff;font-weight:600;font-size:15.5px;color:#3d4656;transition:box-shadow .2s,color .2s,opacity .2s}
+.o2{color:#2f6fd6!important}
+.b2 button:active:not(:disabled),.c2.send,.c2.done{box-shadow:inset 5px 5px 10px #c1c7d1,inset -5px -5px 10px #fff}
+.b2 button:disabled{opacity:.45}
+.c2.send,.c2.done{opacity:1!important}.c2.done{color:#1f9d61}
+
+/* ============ 3 · Koyu cam ============ */
+.w3{--g:0;background:radial-gradient(circle at 12% 8%,#3a2a80 0,transparent 42%),radial-gradient(circle at 92% 96%,#0b5d7e 0,transparent 48%),#0a0e1c;color:#e8ecff;font-family:"Segoe UI Variable","Segoe UI",Inter,sans-serif;border-radius:18px;padding:0 28px 24px;box-shadow:0 22px 50px rgba(10,14,28,.45)}
+.t3{display:flex;align-items:center;gap:14px;height:62px}
+.lg3{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#5b8cff,#22d3ee);box-shadow:0 0 16px rgba(80,170,255,.6)}
+.ttl3{font-weight:600;font-size:15px;letter-spacing:.01em}.ttl3 small{color:rgba(232,236,255,.55);font-weight:400;margin-left:8px;font-size:13px}
+.chip3{margin-left:auto;display:flex;align-items:center;gap:9px;padding:7px 15px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:14px;font-weight:500;backdrop-filter:blur(10px)}
+.led3{display:block;width:8px;height:8px;border-radius:50%;background:#e5484d;color:#e5484d;box-shadow:0 0 10px currentColor}
+.w3 .wc{margin-left:10px}
+.s3{position:relative;height:418px;border-radius:20px;overflow:hidden;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
+.rl3{position:absolute;left:186px;width:430px;top:32px;height:2px;background:linear-gradient(90deg,transparent,#8fd0ff 20%,#8fd0ff 80%,transparent);box-shadow:0 0 12px #4aa8ff}
+.op3{position:absolute;left:404px;top:60px;width:184px;bottom:0;border:1px solid rgba(140,205,255,.55);border-bottom:0;border-radius:6px 6px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#e4f2ff 0,#79b4ea 30%,#1d3361 78%,#101a38 100%);box-shadow:0 0 calc(24px + 40px*var(--g)) rgba(90,170,255,calc(.25 + .45*var(--g)))}
+.op3 svg{position:absolute;inset:0;width:100%;height:100%}
+.sp3{position:absolute;left:300px;width:392px;bottom:0;height:60px;background:radial-gradient(ellipse at 50% 100%,rgba(140,205,255,calc(.12 + .35*var(--g))),transparent 70%);pointer-events:none}
+.rd3{position:absolute;left:142px;top:178px;width:28px;height:48px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0 9px}
+.rd3 s{display:block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}
+.dr3{position:absolute;left:398px;top:54px;width:196px;height:364px;border-radius:6px 6px 0 0;background:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 55%,rgba(255,255,255,.13));border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(7px);overflow:hidden;will-change:transform}
+.dr3::after{content:"";position:absolute;left:-40%;top:-10%;width:40%;height:130%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(18deg)}
+.fb3{position:absolute;left:0;right:0;top:124px;padding:9px 0;text-align:center;font-weight:600;font-size:13px;line-height:1.35;background:rgba(255,255,255,.12);color:#fff;letter-spacing:.01em}
+.hd3{position:absolute;right:14px;top:176px;width:4px;height:52px;border-radius:2px;background:rgba(255,255,255,.8);box-shadow:0 0 8px rgba(255,255,255,.5)}
+.bar3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;margin-top:auto}
+.m3{font-size:13.5px;color:rgba(232,236,255,.68);line-height:1.45}.m3 [data-toast]{color:#8fd0ff}
+.seg3{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.seg3 button{height:50px;padding:0 24px;border:0;border-radius:999px;font-size:15px;font-weight:600;transition:background .2s,opacity .2s}
+.o3{background:linear-gradient(135deg,#5b8cff,#22d3ee);color:#06101f;box-shadow:0 6px 22px rgba(70,160,255,.45)}
+.c3{background:transparent;color:#e8ecff}.c3:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.seg3 button:disabled{opacity:.35;box-shadow:none}
+.c3.send,.c3.done{opacity:1!important}.c3.send{background:rgba(255,255,255,.16)}.c3.done{background:#22c55e;color:#04140a}
+
+/* ============ 4 · İzometrik ============ */
+.w4{background:linear-gradient(160deg,#f6f1e9,#ece4d8);color:#2b2722;font-family:"Segoe UI Variable","Segoe UI",Inter,sans-serif;border-radius:14px;box-shadow:0 20px 44px rgba(80,60,30,.18)}
+.t4{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;font-size:13px;font-weight:600;color:#6e6457}
+.sc4{position:absolute;left:8px;top:64px;width:480px;height:500px}
+.card4{position:absolute;right:26px;top:70px;bottom:26px;width:236px;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px rgba(90,70,40,.16);padding:24px 22px 22px;display:flex;flex-direction:column}
+.lab4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9a8f80;font-weight:600}
+.st4{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:22px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.led4{display:block;flex:none;width:10px;height:10px;border-radius:50%;background:#e5484d;color:#e5484d;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+.m4{margin-top:18px;font-size:13.5px;line-height:1.5;color:#6e6457;padding-top:16px;border-top:1px solid #efe8de}.m4 [data-toast]{color:#d9542b}
+.b4{margin-top:auto;display:grid;gap:10px}
+.b4 button{height:52px;border-radius:14px;font-weight:600;font-size:15px;transition:transform .15s,opacity .2s,background .2s}
+.o4{background:#f2643b;color:#fff;border:0;box-shadow:0 8px 18px rgba(242,100,59,.32)}.o4:hover:not(:disabled){transform:translateY(-1px)}
+.c4{background:#fff;color:#2b2722;border:1.5px solid #2b2722}
+.b4 button:disabled{opacity:.38;box-shadow:none;transform:none}
+.c4.send,.c4.done{opacity:1!important}.c4.send{background:#2b2722;color:#fff}.c4.done{background:#2f9e6a;border-color:#2f9e6a;color:#fff}
+
+/* ============ 5 · Mimari perspektif (CSS 3B) ============ */
+.w5{background:#ebe8e3;color:#1f2328;font-family:"Segoe UI Variable","Segoe UI",Inter,sans-serif;border-radius:12px;box-shadow:0 20px 44px rgba(40,36,30,.2)}
+.t5{display:flex;align-items:center;justify-content:space-between;padding:15px 24px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7a746b;font-weight:600}
+.s5{position:relative;height:430px;margin:0 16px;border-radius:10px;overflow:hidden;perspective:1050px;perspective-origin:52% 38%;background:linear-gradient(#cfcac2,#bfb9af)}
+.room5{position:absolute;left:50%;top:50%;width:760px;height:340px;margin:-196px 0 0 -380px;transform-style:preserve-3d;transform:translateX(-30px) scale(.92) rotateX(5deg) rotateY(-20deg)}
+.room5>*{position:absolute;transform-style:preserve-3d}
+.cw5{background:#d7d2c9;background-image:repeating-linear-gradient(0deg,transparent 0 84px,rgba(0,0,0,.05) 84px 85px),repeating-linear-gradient(90deg,transparent 0 189px,rgba(0,0,0,.05) 189px 190px),linear-gradient(100deg,#dcd7ce,#cdc7bd)}
+.ff5{left:-500px;top:340px;width:1760px;height:700px;transform-origin:top;transform:rotateX(90deg);background:linear-gradient(#a9a297,#c5bfb5 40%,#d6d1c8)}
+.wl5{left:0;top:0;width:380px;height:340px}.wr5{left:560px;top:0;width:200px;height:340px}.wt5{left:380px;top:0;width:180px;height:60px}
+.cf5{left:380px;top:340px;width:180px;height:420px;transform-origin:top;transform:rotateX(-90deg);background:linear-gradient(#cdc6ba,#e2ddd4)}
+.cc5{left:380px;top:60px;width:180px;height:420px;transform-origin:top;transform:rotateX(-90deg);background:linear-gradient(90deg,#f7f5f1 0 44%,#fff 44% 56%,#f7f5f1 56%)}
+.cl5{left:380px;top:60px;width:420px;height:280px;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#f1ede6,#e9e4db 80%,#bfb7aa 86%,#b3ab9e)}
+.cr5{left:560px;top:60px;width:420px;height:280px;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#ddd7cd,#d4cdc2 80%,#aaa194 86%,#a0978a)}
+.cb5{left:380px;top:60px;width:180px;height:280px;transform:translateZ(-420px);background:#ece7de}
+.cb5 i{position:absolute;left:40px;top:70px;width:30px;height:12px;border-radius:2px;background:#2fa866}
+.hd5{left:176px;top:36px;width:410px;height:20px;transform:translateZ(16px);background:linear-gradient(#e6e9ec,#b9c0c7);border:1px solid #8f979f;border-radius:2px}
+.rd5{left:146px;top:158px;width:22px;height:36px;transform:translateZ(3px);background:#23272d;border-radius:4px}
+.rd5 b{position:absolute;left:8px;bottom:6px;width:6px;height:6px;border-radius:50%;background:#e5484d}
+.dr5{left:374px;top:58px;width:192px;height:282px;transform:translateZ(9px);background:linear-gradient(135deg,rgba(214,232,240,.42),rgba(190,214,226,.22));border:4px solid #8b939b;border-bottom:0;will-change:transform}
+.dr5 .fb5{position:absolute;left:0;right:0;top:92px;padding:9px 0;background:rgba(255,255,255,.55);text-align:center;font-weight:600;font-size:13px;line-height:1.35;color:#2a2e33}
+.dr5 .hl5{position:absolute;right:12px;top:130px;width:5px;height:50px;border-radius:3px;background:#2a2e33}
+.dr5 .gl5{position:absolute;left:14px;top:0;width:34px;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:skewX(-8deg)}
+.sh5{left:374px;top:340px;width:192px;height:70px;transform-origin:top;background:linear-gradient(rgba(40,30,20,.18),transparent);will-change:transform}
+.dock5{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 34px rgba(40,36,30,.22)}
+.st5{display:flex;align-items:center;gap:10px;padding:0 18px 0 12px;font-weight:600;font-size:15px;min-width:176px;white-space:nowrap;border-right:1px solid #e6e2db;height:40px}
+.led5{display:block;width:9px;height:9px;border-radius:50%;background:#e5484d;color:#e5484d;box-shadow:0 0 8px currentColor}
+.dock5 button{white-space:nowrap;height:50px;padding:0 22px;border-radius:13px;font-weight:600;font-size:15px;transition:opacity .2s,background .2s}
+.o5{background:#1f2328;color:#fff;border:0}.o5:hover:not(:disabled){background:#000}
+.c5{background:#fff;color:#1f2328;border:1.5px solid #1f2328}
+.dock5 button:disabled{opacity:.35}
+.c5.send,.c5.done{opacity:1!important}.c5.send{background:#1f2328;color:#fff}.c5.done{background:#2f9e6a;border-color:#2f9e6a;color:#fff}
+.m5{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:13.5px;color:#6f695f;padding:0 60px}.m5 [data-toast]{color:#1f2328;font-weight:500}
+
+/* ============ 6 · Sinematik gece ============ */
+.w6{--g:0;background:#0c0e12;color:#ece6da;font-family:"Segoe UI Variable","Segoe UI",Inter,sans-serif;border-radius:12px;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.t6{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(236,230,218,.55)}
+.s6{display:block;width:100%;height:426px}
+.bar6{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:0 26px 6px;border-top:1px solid rgba(255,255,255,.06)}
+.st6{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:600;letter-spacing:-.005em}
+.led6{display:block;width:9px;height:9px;border-radius:50%;background:#e5484d;color:#e5484d;box-shadow:0 0 12px 2px currentColor}
+.m6{font-size:13px;color:rgba(236,230,218,.55);margin-top:6px;line-height:1.45;max-width:340px}.m6 [data-toast]{color:#f3b267}
+.bar6 button{height:52px;padding:0 24px;border-radius:12px;font-weight:600;font-size:15px;transition:opacity .2s,background .2s,box-shadow .2s}
+.o6{background:#f0a04b;color:#1a1206;border:0;box-shadow:0 0 26px rgba(240,160,75,.35)}.o6:hover:not(:disabled){background:#f6b268}
+.c6{background:transparent;color:#ece6da;border:1px solid rgba(236,230,218,.45)}.c6:hover:not(:disabled){background:rgba(255,255,255,.06)}
+.bar6 button:disabled{opacity:.3;box-shadow:none}
+.c6.send,.c6.done{opacity:1!important}.c6.send{background:rgba(255,255,255,.12)}.c6.done{background:#2f9e6a;border-color:#2f9e6a;color:#fff}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>Kapı kontrolü · altı yeni tasarım</h1>
+  <p class="lead">Butonlu sürüm temel alındı, görsel dil sıfırdan kuruldu. Üçü 2D, üçü 3D; hepsi aynı pencere boyutunda (760 × 600 px) ve aynı davranışta: “Kapıyı aç” kapıyı açar, süreç boyunca iki buton da pasif kalır, kapı kendiliğinden kapanır; “Kapıyı kapat” kapatma komutunu gönderir. Her pencereyi ayrı deneyebilirsiniz.</p>
+
+  <div class="grp">2D tasarımlar</div>
+
+  <section class="size">
+    <div class="side">
+      <h2>1 · İsviçre tipografik</h2>
+      <p>Bir mimari çizim paftası gibi: siyah çizgi, tarama dokulu duvar, tek vurgu rengi kırmızı. Durum büyük harflerle solda okunur; kapının ray üzerindeki konumu alttaki kırmızı çubukla izlenir.</p>
+      <dl><dt>Ton</dt><dd>Kâğıt beyazı, siyah, kırmızı</dd><dt>Yazı</dt><dd>Helvetica / Arial</dd><dt>Yerleşim</dt><dd>Solda kontrol, sağda çizim</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w1" data-v="1">
+        <div class="t1"><b>BİDB</b><span>Kapı kontrol · 01</span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <div class="g1">
+          <div class="l1">
+            <div class="lab1">Durum</div>
+            <div class="st1" data-st>Kapı kapalı</div>
+            <div class="msg m1"><p data-hint></p><p data-toast></p></div>
+            <div class="b1">
+              <button class="o1" data-open><span>Kapıyı aç</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+              <button class="c1" data-close><span data-cl>Kapıyı kapat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+            </div>
+          </div>
+          <div class="r1"><svg viewBox="0 0 470 410" aria-label="Kapı görünüş çizimi">
+            <defs><pattern id="h1p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#111" stroke-width=".7" opacity=".32"/></pattern></defs>
+            <text class="cap1" x="10" y="16">GÖRÜNÜŞ · GİRİŞ KAPISI</text>
+            <text class="cap1" x="460" y="16" text-anchor="end" fill-opacity=".5">Ö 1:50</text>
+            <rect x="10" y="34" width="450" height="296" fill="url(#h1p)"/>
+            <rect x="250" y="80" width="170" height="250" fill="#f7f6f2" stroke="#111" stroke-width="1.3"/>
+            <g stroke="#111" stroke-width=".7" fill="none" opacity=".55">
+              <rect x="311" y="166" width="48" height="84"/>
+              <path d="M250 80 311 166M420 80 359 166M250 330 311 250M420 330 359 250"/>
+              <path d="M284 296H386M296 280H374M303 266H367" opacity=".6"/>
+            </g>
+            <rect x="319" y="154" width="18" height="7" fill="#111"/>
+            <rect x="70" y="56" width="370" height="16" fill="#f7f6f2" stroke="#111" stroke-width="1.3"/>
+            <text class="cap1" x="80" y="67.5" style="font-size:7px">RAY · MOTOR</text>
+            <rect x="56" y="176" width="16" height="28" fill="#111"/>
+            <circle data-led cx="64" cy="197" r="2.2" fill="#e5484d"/>
+            <circle cx="64" cy="185" r="4" fill="none" stroke="#f7f6f2" stroke-width=".8"/>
+            <line x1="0" y1="330" x2="470" y2="330" stroke="#111" stroke-width="2.6"/>
+            <g class="d1">
+              <rect x="246" y="74" width="178" height="256" fill="#fff" fill-opacity=".42" stroke="#111" stroke-width="1.8"/>
+              <line x1="262" y1="76" x2="300" y2="76" stroke="#111" stroke-width="0"/>
+              <text x="260" y="112" font-size="12" font-weight="700" fill="#111" font-family="Helvetica Neue,Arial,sans-serif">Bilgi İşlem</text>
+              <text x="260" y="127" font-size="12" font-weight="700" fill="#111" font-family="Helvetica Neue,Arial,sans-serif">Daire Başkanlığı</text>
+              <rect x="260" y="135" width="26" height="3" fill="#e63312"/>
+              <rect x="408" y="186" width="3.5" height="48" fill="#111"/>
+            </g>
+            <line x1="86" y1="356" x2="424" y2="356" stroke="#111" stroke-width=".8"/>
+            <line x1="86" y1="349" x2="86" y2="363" stroke="#111" stroke-width=".8"/><line x1="424" y1="349" x2="424" y2="363" stroke="#111" stroke-width=".8"/>
+            <rect class="bar1" x="246" y="353" width="178" height="6" fill="#e63312"/>
+            <text class="cap1" x="86" y="381">AÇIK</text>
+            <text class="cap1" x="424" y="381" text-anchor="end">KAPALI</text>
+            <text class="cap1" x="255" y="381" text-anchor="middle" fill-opacity=".5">KAPI KONUMU</text>
+          </svg></div>
+        </div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+  <section class="size">
+    <div class="side">
+      <h2>2 · Neumorfik yumuşak</h2>
+      <p>Her şey aynı yumuşak gri malzemeden kabartılmış ya da içine bastırılmış gibi. Kapı, duvar yuvasının içinde kayan kabarık bir cam panel; butonlar basıldığında içeri çöker.</p>
+      <dl><dt>Ton</dt><dd>Açık gri-mavi, tek vurgu mavi</dd><dt>Yazı</dt><dd>Segoe UI Variable</dd><dt>Yerleşim</dt><dd>Ortada sahne, altta iki hap buton</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w2" data-v="2">
+        <div class="t2"><span class="ttl2">Kapı kontrol</span><span class="chip2"><i class="led2" data-led></i><span data-st>Kapı kapalı</span></span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <div class="well2">
+          <div class="rail2"></div>
+          <div class="rd2"><s></s><i class="led2" data-led style="width:7px;height:7px"></i></div>
+          <div class="op2"><div class="bk2"></div><i class="ex2"></i><div class="fl2"></div></div>
+          <div class="dr2"><div class="fb2">Bilgi İşlem<br>Daire Başkanlığı</div><i class="hd2"></i></div>
+        </div>
+        <div class="msg m2"><p data-hint></p><p data-toast></p></div>
+        <div class="b2">
+          <button class="o2" data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>Kapıyı aç</span></button>
+          <button class="c2" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-cl>Kapıyı kapat</span></button>
+        </div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+  <section class="size">
+    <div class="side">
+      <h2>3 · Koyu cam</h2>
+      <p>Gece mavisi zemin üzerinde buzlu cam katmanlar. Cam kapı arkasındaki ışıklı koridoru gerçekten bulanıklaştırır; kapı açıldıkça kapının çevresindeki ışıma güçlenir. Butonlar tek bir cam kapsülde.</p>
+      <dl><dt>Ton</dt><dd>Lacivert, mor, camgöbeği</dd><dt>Yazı</dt><dd>Segoe UI Variable</dd><dt>Yerleşim</dt><dd>Durum sağ üstte, butonlar sağ altta</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w3" data-v="3">
+        <div class="t3"><i class="lg3"></i><span class="ttl3">Kapı kontrol<small>Bilgi İşlem Daire Başkanlığı</small></span><span class="chip3"><i class="led3" data-led></i><span data-st>Kapı kapalı</span></span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <div class="s3">
+          <div class="rl3"></div>
+          <div class="rd3"><s></s><i class="led3" data-led style="width:6px;height:6px"></i></div>
+          <div class="op3"><svg viewBox="0 0 184 358" preserveAspectRatio="none"><g stroke="#fff" stroke-opacity=".28" fill="none" stroke-width="1"><rect x="62" y="130" width="60" height="112"/><path d="M0 0 62 130M184 0 122 130M0 358 62 242M184 358 122 242"/><path d="M30 310H154M44 284H140M52 266H132" stroke-opacity=".14"/></g><rect x="70" y="118" width="20" height="7" rx="1.5" fill="#2fdc86"/></svg></div>
+          <div class="sp3"></div>
+          <div class="dr3"><div class="fb3">Bilgi İşlem<br>Daire Başkanlığı</div><i class="hd3"></i></div>
+        </div>
+        <div class="bar3">
+          <div class="msg m3"><p data-hint></p><p data-toast></p></div>
+          <div class="seg3">
+            <button class="o3" data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>Kapıyı aç</span></button>
+            <button class="c3" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-cl>Kapıyı kapat</span></button>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+  <div class="grp">3D tasarımlar</div>
+
+  <section class="size">
+    <div class="side">
+      <h2>4 · İzometrik</h2>
+      <p>Kapı, duvar ve koridor 30° izometrik bakışla küçük bir maket gibi çizildi. Sıcak pastel tonlar, mercan rengi vurgu. Kontroller sağda yüzen beyaz bir kartta.</p>
+      <dl><dt>Ton</dt><dd>Kum, krem, mercan</dd><dt>Bakış</dt><dd>İzometrik, sağ üstten</dd><dt>Yerleşim</dt><dd>Solda maket, sağda kart</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w4" data-v="4">
+        <div class="t4"><span>BİDB · Kapı kontrol</span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <svg class="sc4" viewBox="-158 -162 440 420" aria-label="İzometrik kapı maketi">
+          <defs><clipPath id="cl4"><polygon points="129.9,75 216.5,125 216.5,5 129.9,-45"/></clipPath></defs>
+          <!-- ön zemin -->
+          <g transform="matrix(.866 .5 -.866 .5 0 0)">
+            <rect x="-20" y="0" width="340" height="150" fill="#efe8de"/>
+            <g stroke="#7a6a55" stroke-opacity=".09" stroke-width="1">
+              <path d="M10 0V150M40 0V150M70 0V150M100 0V150M130 0V150M160 0V150M190 0V150M220 0V150M250 0V150M280 0V150M310 0V150"/>
+              <path d="M-20 30H320M-20 60H320M-20 90H320M-20 120H320"/>
+            </g>
+            <rect x="-20" y="148" width="340" height="2" fill="#d9cfc1"/>
+          </g>
+          <!-- zemin döşemesinin kalınlığı -->
+          <g transform="matrix(.866 .5 0 1 -129.9 75)"><rect x="-20" y="0" width="340" height="10" fill="#cfc3b2"/></g>
+          <!-- koridor (açıklıktan görünen) -->
+          <g clip-path="url(#cl4)">
+            <g transform="matrix(.866 .5 -.866 .5 0 0)"><rect x="150" y="-200" width="100" height="200" fill="#ddd3c4"/><path d="M150 -40H250M150 -80H250M150 -120H250M150 -160H250M200 -200V0" stroke="#7a6a55" stroke-opacity=".08"/></g>
+            <g transform="matrix(.866 .5 0 1 173.2 -100)"><rect x="150" y="-120" width="100" height="120" fill="#e8dfd1"/><rect x="186" y="-104" width="18" height="7" rx="1" fill="#2fa866"/></g>
+            <g transform="matrix(-.866 .5 0 1 129.9 75)"><rect x="-160" y="-120" width="160" height="120" fill="#f3ece1"/><rect x="-200" y="-120" width="40" height="120" fill="#c9bca8"/><rect x="-60" y="-120" width="4" height="120" fill="#e3d9c9"/></g>
+          </g>
+          <!-- duvar ön yüzü -->
+          <g transform="matrix(.866 .5 0 1 0 0)">
+            <path d="M0 -140H300V0H0Z M150 -120V0H250V-120Z" fill="#f7f2ea" fill-rule="evenodd"/>
+            <rect x="0" y="-6" width="150" height="6" fill="#e6ddcf"/><rect x="250" y="-6" width="50" height="6" fill="#e6ddcf"/>
+            <rect x="22" y="-84" width="13" height="20" rx="2" fill="#2f3540"/>
+            <circle cx="28.5" cy="-78" r="3" fill="none" stroke="#f7f2ea" stroke-width=".7" opacity=".7"/>
+            <circle data-led cx="28.5" cy="-69" r="1.4" fill="#e5484d"/>
+            <rect x="27" y="-124" width="3" height="40" fill="#e6ddcf"/>
+          </g>
+          <!-- duvar üstü ve uç yüzü -->
+          <g transform="matrix(.866 .5 -.866 .5 0 -140)"><rect x="0" y="-12" width="300" height="12" fill="#fffdf9"/></g>
+          <g transform="matrix(-.866 .5 0 1 259.8 150)"><rect x="-12" y="-140" width="12" height="140" fill="#e2d8c9"/></g>
+          <!-- kapı -->
+          <g class="d4">
+            <g transform="matrix(.866 .5 -.866 .5 0 0)"><rect x="150" y="10" width="102" height="14" fill="#6b4f2a" opacity=".07"/></g>
+            <g transform="matrix(.866 .5 -.866 .5 0 -122)"><rect x="148" y="6" width="104" height="4" fill="#9fb8c6"/></g>
+            <g transform="matrix(-.866 .5 0 1 218.2 126)"><rect x="6" y="-122" width="4" height="122" fill="#7f9aab"/></g>
+            <g transform="matrix(.866 .5 0 1 -8.66 5)">
+              <rect x="148" y="-122" width="104" height="122" fill="#a9cde0" fill-opacity=".38" stroke="#57768a" stroke-width="1.1"/>
+              <polygon points="156,-122 168,-122 150,-96 150,-112" fill="#fff" opacity=".5"/>
+              <rect x="148" y="-80" width="104" height="19" fill="#fff" fill-opacity=".6"/>
+              <text x="200" y="-72.5" text-anchor="middle" font-size="6.6" font-weight="700" fill="#2b2722" font-family="Segoe UI,Inter,sans-serif">Bilgi İşlem</text>
+              <text x="200" y="-64.5" text-anchor="middle" font-size="6.6" font-weight="700" fill="#2b2722" font-family="Segoe UI,Inter,sans-serif">Daire Başkanlığı</text>
+              <rect x="242" y="-58" width="2.6" height="26" rx="1.3" fill="#2b2722"/>
+            </g>
+          </g>
+          <!-- mekanizma -->
+          <g transform="matrix(.866 .5 -.866 .5 0 -136)"><rect x="40" y="0" width="222" height="12" fill="#f4f6f8"/></g>
+          <g transform="matrix(.866 .5 0 1 -10.4 6)"><rect x="40" y="-136" width="222" height="12" fill="#d3d9df" stroke="#9aa4ae" stroke-width=".5"/><circle cx="252" cy="-130" r="1.6" fill="#2fa866"/></g>
+          <g transform="matrix(-.866 .5 0 1 226.9 131)"><rect x="0" y="-136" width="12" height="12" fill="#b8c0c8"/></g>
+        </svg>
+        <div class="card4">
+          <div class="lab4">Durum</div>
+          <div class="st4"><i class="led4" data-led></i><span data-st>Kapı kapalı</span></div>
+          <div class="msg m4"><p data-hint></p><p data-toast></p></div>
+          <div class="b4">
+            <button class="o4" data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>Kapıyı aç</span></button>
+            <button class="c4" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-cl>Kapıyı kapat</span></button>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+  <section class="size">
+    <div class="side">
+      <h2>5 · Mimari perspektif</h2>
+      <p>Gerçek 3B uzayda kurulmuş bir giriş: brüt beton duvar, cilalı zemin, derinliği olan aydınlık koridor. Sahneye hafif yandan bakılır; kontroller sahnenin üstünde yüzen bir “dock” içinde.</p>
+      <dl><dt>Ton</dt><dd>Beton grisi, sıcak beyaz, antrasit</dd><dt>Bakış</dt><dd>3B perspektif, sağdan</dd><dt>Yerleşim</dt><dd>Tam sahne, altta yüzen dock</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w5" data-v="5">
+        <div class="t5"><span>Bilgi İşlem Daire Başkanlığı · Giriş</span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <div class="s5"><div class="room5">
+          <div class="ff5"></div>
+          <div class="cf5"></div><div class="cc5"></div><div class="cl5"></div><div class="cr5"></div><div class="cb5"><i></i></div>
+          <div class="wl5 cw5"></div><div class="wr5 cw5"></div><div class="wt5 cw5"></div>
+          <div class="sh5"></div>
+          <div class="rd5"><b data-led></b></div>
+          <div class="dr5"><i class="gl5"></i><div class="fb5">Bilgi İşlem<br>Daire Başkanlığı</div><i class="hl5"></i></div>
+          <div class="hd5"></div>
+        </div></div>
+        <div class="dock5">
+          <div class="st5"><i class="led5" data-led></i><span data-st>Kapı kapalı</span></div>
+          <button class="o5" data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>Kapıyı aç</span></button>
+          <button class="c5" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-cl>Kapıyı kapat</span></button>
+        </div>
+        <div class="msg m5"><p data-hint></p><p data-toast></p></div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+  <section class="size">
+    <div class="side">
+      <h2>6 · Sinematik gece</h2>
+      <p>Karanlık bir girişte tek ışık kaynağı koridor. Kapı açıldıkça sıcak ışık zemine taşar ve parlak zeminde kapının yansıması görünür. Kehribar vurgu, sakin ve dramatik bir hava.</p>
+      <dl><dt>Ton</dt><dd>Kömür siyahı, kehribar</dd><dt>Bakış</dt><dd>Tek kaçış noktalı perspektif</dd><dt>Yerleşim</dt><dd>Geniş sahne, altta kontrol çubuğu</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame">
+      <div class="win w6" data-v="6">
+        <div class="t6"><span>BİDB · Giriş</span><span class="wc"><span>─</span><span>▢</span><span>✕</span></span></div>
+        <svg class="s6" viewBox="0 0 760 426" preserveAspectRatio="xMidYMid slice" aria-label="Gece görünümünde kapı">
+          <defs>
+            <linearGradient id="wl6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191c23"/><stop offset="1" stop-color="#0f1115"/></linearGradient>
+            <radialGradient id="sp6" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#f6b766" stop-opacity=".9"/><stop offset="1" stop-color="#f6b766" stop-opacity="0"/></radialGradient>
+            <linearGradient id="cn6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".22"/><stop offset="1" stop-color="#fff3dc" stop-opacity="0"/></linearGradient>
+            <linearGradient id="rf6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <mask id="rm6"><rect x="0" y="384" width="760" height="42" fill="url(#rf6)"/></mask>
+            <filter id="bl6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+            <g id="cor6">
+              <polygon points="330,92 520,92 459,171 391,171" fill="#e7bf85"/>
+              <polygon points="330,384 520,384 459,277 391,277" fill="#cf9550"/>
+              <polygon points="330,92 391,171 391,277 330,384" fill="#f0c58a"/>
+              <polygon points="520,92 459,171 459,277 520,384" fill="#dba765"/>
+              <rect x="391" y="171" width="68" height="106" fill="#fbe0b0"/>
+              <line x1="425" y1="98" x2="425" y2="168" stroke="#fffaf0" stroke-width="3" opacity=".8"/>
+              <rect x="400" y="180" width="18" height="7" rx="1" fill="#2fbf71"/>
+            </g>
+          </defs>
+          <rect width="760" height="426" fill="url(#wl6)"/>
+          <rect x="310" y="72" width="230" height="320" fill="#f2a654" opacity=".22" filter="url(#bl6)" class="gl6"/>
+          <polygon points="425,46 356,92 494,92" fill="url(#cn6)"/>
+          <rect x="410" y="40" width="30" height="5" rx="2" fill="#3a3f49"/><rect x="414" y="44" width="22" height="1.5" fill="#fff2d8" opacity=".9"/>
+          <use href="#cor6"/>
+          <rect x="0" y="384" width="760" height="42" fill="#08090b"/>
+          <polygon class="sp6" points="330,384 520,384 660,426 190,426" fill="url(#sp6)" opacity=".4"/>
+          <g mask="url(#rm6)" opacity=".35"><g transform="translate(0 768) scale(1 -1)"><use href="#cor6"/><g class="rfd6"><rect x="325" y="88" width="200" height="296" fill="#a9c1cf" fill-opacity=".18" stroke="#9aa3ad" stroke-width="1.4"/></g></g></g>
+          <rect x="120" y="72" width="420" height="16" rx="2" fill="#1c1f26" stroke="#2c3039"/>
+          <circle cx="528" cy="80" r="1.8" fill="#f0a04b"/>
+          <rect x="94" y="206" width="18" height="30" rx="3" fill="#0a0b0e" stroke="#2c3039"/>
+          <circle cx="103" cy="216" r="4" fill="none" stroke="#3b404a"/>
+          <circle data-led cx="103" cy="229" r="1.8" fill="#e5484d"/>
+          <g class="d6">
+            <rect x="325" y="88" width="200" height="296" fill="#a9c1cf" fill-opacity=".12" stroke="#9aa3ad" stroke-width="1.4"/>
+            <polygon points="345,88 372,88 325,160 325,120" fill="#fff" opacity=".1"/>
+            <polygon points="480,384 505,384 525,350 525,318" fill="#fff" opacity=".07"/>
+            <rect x="325" y="190" width="200" height="34" fill="#0c0e12" fill-opacity=".55"/>
+            <text x="425" y="204" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f7f2e8" font-family="Segoe UI Variable,Segoe UI,Inter,sans-serif">Bilgi İşlem</text>
+            <text x="425" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f7f2e8" font-family="Segoe UI Variable,Segoe UI,Inter,sans-serif">Daire Başkanlığı</text>
+            <rect x="510" y="236" width="4" height="48" rx="2" fill="#d9dde2"/>
+          </g>
+        </svg>
+        <div class="bar6">
+          <div><div class="st6"><i class="led6" data-led></i><span data-st>Kapı kapalı</span></div><div class="msg m6"><p data-hint></p><p data-toast></p></div></div>
+          <button class="o6" data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>Kapıyı aç</span></button>
+          <button class="c6" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-cl>Kapıyı kapat</span></button>
+        </div>
+      </div>
+    </div></div><div class="scale"></div></div>
+  </section>
+
+</div></main>
+
+<script>
+/* ortak kapı motoru: açılış 6 sn (4 hızlı + 2 yavaş), açık 4 sn, kapanış 5 sn (3,5 hızlı + 1,5 yavaş) */
+const OPEN={fast:4,slow:2},CLOSE={fast:3.5,slow:1.5},HOLD=4,SIG=1,SLOW=.14;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function profile(c){const T=c.fast+c.slow,N=Math.round(T*200),pos=[0];let acc=0;
+  for(let i=1;i<=N;i++){const t=i/200;let v=t<c.fast?1:1+(SLOW-1)*sm((t-c.fast)/.35);v*=sm(t/.45)*sm((T-t)/.45);acc+=v;pos.push(acc)}
+  return{T,pos:pos.map(p=>p/acc)}}
+const PO=profile(OPEN),PC=profile(CLOSE);
+const at=(pr,t)=>{const i=Math.max(0,Math.min(pr.pos.length-1,t*200)),a=Math.floor(i),b=Math.min(a+1,pr.pos.length-1);return pr.pos[a]+(pr.pos[b]-pr.pos[a])*(i-a)};
+const LABEL={signal:'Kapı açılıyor',closed:'Kapı kapalı',opening:'Kapı açılıyor',open:'Kapı açık',closing:'Kapı kapanıyor'};
+const HINT_C='Kapıyı açmak için “Kapıyı aç” butonuna basın. Kapı yaklaşık 15 saniye sonra kendiliğinden kapanır.';
+const HINT_B='Kapı birkaç saniye içinde kendiliğinden kapanacak. Kapanmazsa “Kapıyı kapat” butonunu kullanın.';
+const TOAST='Kapı açma komutu gönderildi. Kapı otomatik olarak kapanmazsa “Kapıyı kapat” butonu ile manuel olarak kapatın.';
+const now=()=>performance.now()/1000;
+
+const RENDER={
+  1:r=>{const d=r.querySelector('.d1'),b=r.querySelector('.bar1');return p=>{d.setAttribute('transform',`translate(${-160*p} 0)`);b.setAttribute('x',246-160*p)}},
+  2:r=>{const d=r.querySelector('.dr2');return p=>{d.style.transform=`translateX(${-186*p}px)`}},
+  3:r=>{const d=r.querySelector('.dr3');return p=>{d.style.transform=`translateX(${-186*p}px)`;r.style.setProperty('--g',p.toFixed(3))}},
+  4:r=>{const d=r.querySelector('.d4');return p=>{d.setAttribute('transform',`translate(${-86.6*p} ${-50*p})`)}},
+  5:r=>{const d=r.querySelector('.dr5'),s=r.querySelector('.sh5');return p=>{d.style.transform=`translateZ(9px) translateX(${-186*p}px)`;s.style.transform=`translateX(${-186*p}px) rotateX(90deg)`}},
+  6:r=>{const d=r.querySelector('.d6'),f=r.querySelector('.rfd6'),s=r.querySelector('.sp6'),g=r.querySelector('.gl6');return p=>{const t=`translate(${-190*p} 0)`;d.setAttribute('transform',t);f.setAttribute('transform',t);s.setAttribute('opacity',(.4+.5*p).toFixed(3));g.setAttribute('opacity',(.22+.3*p).toFixed(3))}}
+};
+
+function app(root){
+  const q=s=>root.querySelector(s),bo=q('[data-open]'),bc=q('[data-close]'),cl=q('[data-cl]'),stEl=q('[data-st]'),hint=q('[data-hint]'),leds=[...root.querySelectorAll('[data-led]')];
+  q('[data-toast]').textContent=TOAST;
+  const render=RENDER[root.dataset.v](root);
+  const S={ph:'closed',t0:0,p:0,cs:null,cm:'',tt:0};
+  const go=ph=>{S.ph=ph;S.t0=now()};
+  bo.addEventListener('click',()=>{if(S.ph!=='closed'||S.cs!=null)return;go('signal');root.classList.add('toast');clearTimeout(S.tt);S.tt=setTimeout(()=>root.classList.remove('toast'),7000)});
+  bc.addEventListener('click',()=>{if(S.ph!=='closed'||S.cs!=null)return;S.cs=now()});
+  return()=>{const e=now()-S.t0;let cm='idle';
+    if(S.cs!=null){const c=now()-S.cs;if(c<1)cm='send';else if(c<2.6)cm='done';else S.cs=null}
+    if(cm!==S.cm){S.cm=cm;bc.classList.toggle('send',cm==='send');bc.classList.toggle('done',cm==='done');cl.textContent=cm==='send'?'Kapatılıyor…':cm==='done'?'Kapı kapatıldı':'Kapıyı kapat';root.dataset.cm=cm}
+    if(S.ph==='signal'){S.p=0;if(e>=SIG)go('opening')}
+    else if(S.ph==='opening'){S.p=at(PO,e);if(e>=PO.T){S.p=1;go('open')}}
+    else if(S.ph==='open'){S.p=1;if(e>=HOLD)go('closing')}
+    else if(S.ph==='closing'){S.p=1-at(PC,e);if(e>=PC.T){S.p=0;go('closed')}}
+    render(S.p);
+    const busy=S.ph!=='closed',txt=cm==='send'?'Kapı kapatılıyor':LABEL[S.ph];
+    if(stEl.textContent!==txt)stEl.textContent=txt;
+    const h=busy?HINT_B:HINT_C;if(hint.textContent!==h)hint.textContent=h;
+    if(root.dataset.ph!==S.ph)root.dataset.ph=S.ph;
+    bo.disabled=bc.disabled=busy||cm!=='idle';
+    const c=S.ph==='open'||S.ph==='opening'||S.ph==='closing'?'#30a46c':S.ph==='signal'?(Math.sin(now()*18)>0?'#30a46c':'#e5484d'):'#e5484d';
+    leds.forEach(l=>{if(l instanceof SVGElement)l.setAttribute('fill',c);else{l.style.background=c;l.style.color=c}})}
+}
+const ticks=[...document.querySelectorAll('.win[data-v]')].map(app);
+(function loop(){ticks.forEach(t=>t());requestAnimationFrame(loop)})();
+
+/* gerçek piksel boyutunu koruyup sayfaya sığdır */
+const fits=[...document.querySelectorAll('.fit')];
+function layout(){fits.forEach(f=>{const W=+f.dataset.w,H=+f.dataset.h,fr=f.firstElementChild,k=Math.min(1,f.clientWidth/W);
+  fr.style.transform=`scale(${k})`;f.style.height=(H*k)+'px';
+  f.nextElementSibling.textContent=k>=.999?'Gerçek boyutta gösteriliyor':`%${Math.round(k*100)} ölçekte gösteriliyor`})}
+new ResizeObserver(layout).observe(document.body);layout();
+</script>
+</body>
+</html>

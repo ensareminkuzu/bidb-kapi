@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapı kontrol tasarımları</title>
+<meta name="claude:search" content="Uzaktan sürgülü kapı açma ve kapatma masaüstü uygulaması için beş farklı arayüz tasarım önerisi. Her tasarımda çalışan bir kapı animasyonu, aç ve kapat butonları ve gönderilen komutların kaydı var. Altta kapının gerçek hareketini taklit eden konum-zaman eğrisi gösteriliyor. Windows uygulama ekranı maketi, UI konsept karşılaştırması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;600;700&family=Outfit:wght@300;400;600&display=swap">
+<style>
+/* VOICE work: bir tasarım karşılaştırma panosu, sakin ve kesin
+   IDEA her öneri gerçek bir Windows penceresi olarak, çalışan kapısıyla sunulur
+   PICTURE beş pencere maketi; her birinde kapı gerçek hız eğrisiyle kayar
+   COLOUR sayfa beyaz/mürekkep; renkleri her tasarım kendisi getirir
+   TYPE Inter (sayfa); tasarımlar kendi yazı ailelerini taşır
+   LAYOUT başlık + açıklama solda dar, maket sağda geniş; 900px altında alt alta */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ececec);--mute:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#e3e3e3,#2c2c2c);--soft:light-dark(#f5f5f4,#1b1b1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:600 26px/1.15 Inter,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.facts{display:flex;flex-wrap:wrap;gap:10px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.fact b{font-size:20px;font-weight:600}.fact span{color:var(--mute);font-size:14px;margin-left:6px}
+.pbtn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 18px;min-height:44px;background:var(--ink);color:var(--bg);cursor:pointer}
+.pbtn:focus-visible,button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.design{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px 44px;padding-block:44px;border-top:1px solid var(--line)}
+.notes p{color:var(--mute);margin:0 0 14px;font-size:15px}
+.notes ul{margin:0;padding-left:18px;font-size:15px;color:var(--mute)}
+.sw{display:flex;gap:6px;margin:4px 0 16px}.sw i{width:28px;height:28px;border-radius:7px;border:1px solid var(--line)}
+.font{font-size:14px;color:var(--mute);margin-bottom:12px}
+@media(max-width:900px){.design{grid-template-columns:minmax(0,1fr)}}
+
+/* Ortak pencere çerçevesi (Windows 11) */
+.win{border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.14);border:1px solid rgba(0,0,0,.18)}
+.tb{display:flex;align-items:center;height:34px;font:12px "Segoe UI",system-ui,sans-serif;padding-left:12px;gap:8px}
+.tb .ti{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .wc{display:flex;height:100%}.tb .wc span{width:44px;display:grid;place-items:center;font-size:13px;opacity:.75}
+.scene{display:block;width:100%;height:auto}
+.log{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5}
+.log li{display:flex;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log time{opacity:.6;font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+button:disabled{opacity:.45;cursor:default}
+
+/* 1 Grafit */
+.d1 .win{background:#17181b;color:#e9eaec;border-color:#000}
+.d1 .tb{background:#111214;color:#c9cbcf}
+.d1 .body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);font-family:"Inter Tight",sans-serif}
+.d1 .side{padding:24px;display:flex;flex-direction:column;gap:14px;border-left:1px solid #26282c}
+.d1 .st{font-size:34px;font-weight:300;letter-spacing:-.02em;line-height:1}
+.d1 .sub{color:#8d9096;font-size:14px;min-height:21px}
+.d1 .bar{height:4px;background:#26282c;border-radius:4px;overflow:hidden}.d1 .bar i{display:block;height:100%;background:#3ddc97;width:0}
+.d1 .bt{display:grid;gap:10px;margin-top:auto}
+.d1 button{min-height:52px;border-radius:12px;font:600 16px "Inter Tight",sans-serif;cursor:pointer}
+.d1 .bo{background:#3ddc97;color:#08130e;border:0}
+.d1 .bc{background:transparent;color:#e9eaec;border:1px solid #3a3d43}
+.d1 .log{color:#9a9da3}
+@media(max-width:640px){.d1 .body{grid-template-columns:minmax(0,1fr)}.d1 .side{border-left:0;border-top:1px solid #26282c}}
+
+/* 2 Mimari çizim */
+.d2 .win{background:#fff;color:#111;border-color:#bdbdbd}
+.d2 .tb{background:#fff;color:#333;border-bottom:1px solid #111}
+.d2 .body{font-family:"IBM Plex Sans",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 220px}
+.d2 .draw{padding:18px 18px 8px;border-right:1px solid #111}
+.d2 .side{display:flex;flex-direction:column}
+.d2 .cell{padding:14px 16px;border-bottom:1px solid #111}
+.d2 .k{font-size:13px;color:#666}
+.d2 .v{font:500 30px/1.1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.d2 .v small{font-size:15px}
+.d2 .bt{display:grid;grid-template-columns:1fr 1fr;margin-top:auto}
+.d2 button{min-height:64px;border:0;font:600 16px "IBM Plex Sans",sans-serif;cursor:pointer}
+.d2 .bo{background:#ffe600;color:#111}
+.d2 .bc{background:#111;color:#fff}
+.d2 .cap{display:flex;justify-content:space-between;font:13px "IBM Plex Mono",monospace;color:#444;padding:6px 2px 0}
+@media(max-width:640px){.d2 .body{grid-template-columns:minmax(0,1fr)}.d2 .draw{border-right:0;border-bottom:1px solid #111}}
+
+/* 3 Kuşbakışı */
+.d3 .win{background:#fff;color:#14163a;border-color:#c9cbe0}
+.d3 .tb{background:#f3f4fb;color:#3c3f66}
+.d3 .body{font-family:Manrope,sans-serif;padding:22px 24px 24px;display:grid;gap:18px}
+.d3 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.d3 .st{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.d3 .st span{color:#1d2bd8}
+.d3 .sub{color:#6b6e93;font-size:14px}
+.d3 .bt{display:flex;gap:10px;flex-wrap:wrap}
+.d3 button{min-height:46px;padding:0 22px;border-radius:999px;font:700 15px Manrope,sans-serif;cursor:pointer}
+.d3 .bo{background:#1d2bd8;color:#fff;border:0}
+.d3 .bc{background:#fff;color:#1d2bd8;border:1.5px solid #1d2bd8}
+.d3 .plan{background:#f6f7fd;border-radius:14px}
+.d3 .tl{position:relative;display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600}
+.d3 .tl div{display:flex;align-items:center;padding-left:10px;white-space:nowrap;overflow:hidden}
+.d3 .tl .a{flex:6;background:#dfe2fb;color:#1d2bd8}.d3 .tl .o{flex:4;background:#1d2bd8;color:#fff}.d3 .tl .c{flex:5;background:#eceefa;color:#4a4e86}
+.d3 .ph{position:absolute;top:-3px;bottom:-3px;width:3px;background:#ff4d6d;left:0;border-radius:2px;opacity:0}
+
+/* 4 Gece girişi */
+.d4 .win{background:#0b1620;color:#eaf2f7;border-color:#000}
+.d4 .tb{background:#08111a;color:#a9bccb}
+.d4 .stage{position:relative;font-family:Outfit,sans-serif}
+.d4 .hud{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.d4 .st{font-size:28px;font-weight:300;line-height:1.1}
+.d4 .sub{font-size:14px;color:#9fb3c2}
+.d4 .pct{font:300 28px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.d4 .dock{display:flex;gap:10px;padding:14px 16px;background:#0e1d29;border-top:1px solid #1b3142;flex-wrap:wrap}
+.d4 button{flex:1;min-width:140px;min-height:50px;border-radius:14px;font:600 16px Outfit,sans-serif;cursor:pointer}
+.d4 .bo{background:#eaf4ff;color:#0b1620;border:0;box-shadow:0 0 24px rgba(200,228,255,.35)}
+.d4 .bc{background:transparent;color:#eaf2f7;border:1px solid #33506a}
+
+/* 5 Kompakt Fluent */
+.d5 .win{background:#f3f3f3;color:#1b1b1b;max-width:360px;border-color:#cfcfcf}
+.d5 .tb{background:#f3f3f3;color:#333}
+.d5 .body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;padding:8px 20px 20px;display:grid;gap:14px;justify-items:center}
+.d5 .ring{width:200px;height:200px}
+.d5 .st{font-size:20px;font-weight:600;text-align:center}
+.d5 .sub{font-size:13px;color:#5f5f5f;text-align:center;min-height:20px}
+.d5 .bt{display:grid;gap:8px;width:100%}
+.d5 button{min-height:44px;border-radius:6px;font:600 14px "Segoe UI Variable","Segoe UI",sans-serif;cursor:pointer}
+.d5 .bo{background:#0067c0;color:#fff;border:1px solid #005aa8}
+.d5 .bc{background:#fbfbfb;color:#1b1b1b;border:1px solid #d6d6d6}
+.d5 .card{background:#fbfbfb;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;width:100%}
+.d5 .log{color:#555}
+.d5 .pair{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:720px){.d5 .pair{grid-template-columns:minmax(0,1fr)}}
+
+/* Hareket profili */
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:var(--mute)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 32px}
+.qa div{border-top:2px solid var(--ink);padding-top:12px}
+.qa h3{font-size:17px;margin:0 0 6px}.qa p{margin:0;color:var(--mute);font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Uzaktan kapı kontrolü: beş tasarım önerisi</h1>
+    <p class="lead">Her pencerede “Kapıyı aç”a basın: kapı gerçek hız eğrisiyle açılır, 4 sn bekler ve kendiliğinden kapanır. “Kapat” hareket sırasında kapıyı geri çevirir. Linkler burada gerçekten çağrılmaz, sadece kayda yazılır.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>6 sn</b><span>açılış (4 hızlı + 2 yavaş)</span></div>
+    <div class="fact"><b>4 sn</b><span>açık</span></div>
+    <div class="fact"><b>5 sn</b><span>kapanış (3,5 + 1,5)</span></div>
+    <button class="pbtn" id="all">Hepsini aynı anda aç</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- 1 GRAFİT -->
+<section class="design d1">
+  <div class="notes">
+    <h2>Grafit</h2>
+    <p>Koyu, sakin bir kontrol paneli. Kapı fırçalanmış alüminyum, duvar beton panel. Açıldıkça içeriden ışık sızar; sağ sütunda durum, ilerleme ve iki büyük buton.</p>
+    <div class="sw"><i style="background:#17181b"></i><i style="background:#c9cdd1"></i><i style="background:#3ddc97"></i><i style="background:#e9eaec"></i></div>
+    <div class="font">Yazı: Inter Tight</div>
+    <ul><li>Masaüstünde sürekli açık kalacak bir pencere için</li><li>Koyu tema Windows ile uyumlu</li></ul>
+  </div>
+  <div class="win" data-d="1">
+    <div class="tb"><span class="ti">Kapı Kontrol</span><span class="wc"><span>─</span><span>☐</span><span>✕</span></span></div>
+    <div class="body">
+      <svg class="scene" viewBox="0 0 600 330" aria-label="Kapı görünümü">
+        <defs>
+          <linearGradient id="g1alu" x1="0" x2="1"><stop offset="0" stop-color="#8e949a"/><stop offset=".45" stop-color="#d6dade"/><stop offset=".55" stop-color="#c3c8cd"/><stop offset="1" stop-color="#868c92"/></linearGradient>
+          <linearGradient id="g1in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dccf"/><stop offset="1" stop-color="#7d8378"/></linearGradient>
+          <pattern id="g1br" width="6" height="3" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#fff" opacity=".09"/></pattern>
+          <radialGradient id="g1sp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#e7ead9" stop-opacity=".35"/><stop offset="1" stop-color="#e7ead9" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="600" height="330" fill="#17181b"/>
+        <rect x="20" y="30" width="560" height="250" fill="#25272c"/>
+        <g stroke="#1b1c20" stroke-width="2"><path d="M140 30V280M260 30V280M20 155H330M530 155H580"/></g>
+        <rect x="330" y="84" width="200" height="196" fill="url(#g1in)"/>
+        <path d="M330 280 L360 240 H500 L530 280Z" fill="#9aa093" opacity=".5"/>
+        <rect x="330" y="84" width="200" height="196" fill="none" stroke="#101113" stroke-width="4"/>
+        <rect x="0" y="280" width="600" height="50" fill="#121315"/>
+        <polygon class="spill" points="330,280 530,280 560,330 300,330" fill="url(#g1sp)" opacity="0"/>
+        <rect x="100" y="70" width="450" height="8" rx="2" fill="#3a3d44"/>
+        <g class="door">
+          <ellipse cx="430" cy="284" rx="110" ry="5" fill="#000" opacity=".45"/>
+          <rect x="325" y="78" width="210" height="202" rx="2" fill="url(#g1alu)"/>
+          <rect x="325" y="78" width="210" height="202" fill="url(#g1br)"/>
+          <rect x="325" y="78" width="210" height="202" rx="2" fill="none" stroke="#5d6267"/>
+          <rect x="342" y="150" width="7" height="70" rx="3" fill="#2a2d31"/>
+          <rect x="325" y="78" width="210" height="3" fill="#eef0f2" opacity=".6"/>
+        </g>
+        <circle class="led" cx="552" cy="100" r="5" fill="#555a60"/>
+      </svg>
+      <div class="side">
+        <div><div class="st" data-k="st">Kapalı</div><div class="sub" data-k="sub">Hazır</div></div>
+        <div class="bar"><i data-k="bar"></i></div>
+        <ul class="log"></ul>
+        <div class="bt"><button class="bo" data-a="open">Kapıyı aç</button><button class="bc" data-a="close">Kapat</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 MİMARİ ÇİZİM -->
+<section class="design d2">
+  <div class="notes">
+    <h2>Mimari çizim</h2>
+    <p>Kapı, bir mimarın ön görünüş çizimi gibi: tarama dokulu duvar, ince çizgiler ve canlı ölçü çizgisi. Açıklık santimetre olarak okunur. Sarı tek vurgu rengi.</p>
+    <div class="sw"><i style="background:#fff"></i><i style="background:#111"></i><i style="background:#ffe600"></i><i style="background:#d8d8d4"></i></div>
+    <div class="font">Yazı: IBM Plex Sans + Plex Mono</div>
+    <ul><li>Teknik, “ölçülü” bir his</li><li>Açıklık bilgisi gerçek ölçüyle (ayarlanabilir)</li></ul>
+  </div>
+  <div class="win" data-d="2">
+    <div class="tb"><span class="ti">Kapı Kontrol</span><span class="wc"><span>─</span><span>☐</span><span>✕</span></span></div>
+    <div class="body">
+      <div class="draw">
+        <svg class="scene" viewBox="0 0 600 320" aria-label="Kapı ön görünüş çizimi">
+          <defs><pattern id="g2h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#111" stroke-width=".8"/></pattern></defs>
+          <rect x="30" y="40" width="540" height="240" fill="url(#g2h)" stroke="#111" stroke-width="1.5"/>
+          <rect x="330" y="80" width="200" height="200" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <line x1="10" y1="280" x2="590" y2="280" stroke="#111" stroke-width="3"/>
+          <line x1="110" y1="68" x2="560" y2="68" stroke="#111" stroke-width="1" stroke-dasharray="6 4"/>
+          <g class="door">
+            <rect x="325" y="72" width="210" height="208" fill="#fff" stroke="#111" stroke-width="2.5"/>
+            <rect x="340" y="88" width="180" height="176" fill="none" stroke="#111" stroke-width="1"/>
+            <line x1="340" y1="88" x2="520" y2="264" stroke="#111" stroke-width=".6" stroke-dasharray="4 4"/>
+            <line x1="520" y1="88" x2="340" y2="264" stroke="#111" stroke-width=".6" stroke-dasharray="4 4"/>
+            <rect x="331" y="150" width="5" height="60" fill="#111"/>
+            <circle cx="430" cy="68" r="4" fill="#fff" stroke="#111"/><circle cx="360" cy="68" r="4" fill="#fff" stroke="#111"/><circle cx="500" cy="68" r="4" fill="#fff" stroke="#111"/>
+          </g>
+          <g class="dim" stroke="#111" stroke-width="1">
+            <line x1="530" y1="292" x2="530" y2="314"/><line class="dimend" x1="530" y1="292" x2="530" y2="314"/>
+            <line class="dimline" x1="530" y1="303" x2="530" y2="303" stroke="#d11" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="cap"><span>ÖN GÖRÜNÜŞ · 1:50</span><span data-k="ph2">—</span></div>
+      </div>
+      <div class="side">
+        <div class="cell"><div class="k">Durum</div><div class="v" style="font-size:22px" data-k="st">Kapalı</div></div>
+        <div class="cell"><div class="k">Açıklık</div><div class="v"><span data-k="cm">0</span> <small>/ 200 cm</small></div></div>
+        <div class="cell"><div class="k">Kalan</div><div class="v"><span data-k="rem">—</span></div></div>
+        <div class="cell" style="border-bottom:0"><ul class="log"></ul></div>
+        <div class="bt"><button class="bo" data-a="open">Aç</button><button class="bc" data-a="close">Kapat</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 KUŞBAKIŞI -->
+<section class="design d3">
+  <div class="notes">
+    <h2>Kuşbakışı plan</h2>
+    <p>Kapıyı yukarıdan, plan görünüşünde gösterir: duvar, ray ve kayan kanat. Altındaki zaman şeridi döngünün neresinde olunduğunu söyler: açılış, açık bekleme, kapanış.</p>
+    <div class="sw"><i style="background:#fff"></i><i style="background:#14163a"></i><i style="background:#1d2bd8"></i><i style="background:#ff4d6d"></i></div>
+    <div class="font">Yazı: Manrope</div>
+    <ul><li>Açık, ferah, kurumsal</li><li>Süreler tek bakışta okunur</li></ul>
+  </div>
+  <div class="win" data-d="3">
+    <div class="tb"><span class="ti">Kapı Kontrol</span><span class="wc"><span>─</span><span>☐</span><span>✕</span></span></div>
+    <div class="body">
+      <div class="head">
+        <div><div class="st"><span data-k="st">Kapalı</span></div><div class="sub" data-k="sub">Hazır</div></div>
+        <div class="bt"><button class="bo" data-a="open">Kapıyı aç</button><button class="bc" data-a="close">Kapat</button></div>
+      </div>
+      <svg class="scene plan" viewBox="0 0 600 200" aria-label="Kapının üstten görünüşü">
+        <rect x="0" y="0" width="600" height="104" fill="#eef0fb"/>
+        <text x="20" y="34" font-family="Manrope" font-size="14" font-weight="700" fill="#8a8db5">İÇ</text>
+        <text x="20" y="180" font-family="Manrope" font-size="14" font-weight="700" fill="#8a8db5">DIŞ</text>
+        <rect x="20" y="80" width="310" height="24" fill="#b9bcd6"/><rect x="530" y="80" width="50" height="24" fill="#b9bcd6"/>
+        <line x1="110" y1="120" x2="545" y2="120" stroke="#9ea2c9" stroke-width="2" stroke-dasharray="2 6"/>
+        <rect class="trail" x="325" y="110" width="0" height="20" fill="#1d2bd8" opacity=".12"/>
+        <g class="door"><rect x="325" y="110" width="210" height="20" rx="3" fill="#1d2bd8"/><rect x="333" y="116" width="10" height="8" rx="2" fill="#fff" opacity=".8"/></g>
+        <g class="arrow" opacity="0"><path d="M300 160 H200 M212 152 L200 160 L212 168" stroke="#ff4d6d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="arrowr" opacity="0"><path d="M300 160 H400 M388 152 L400 160 L388 168" stroke="#ff4d6d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <text x="430" y="176" font-family="Manrope" font-size="14" font-weight="700" fill="#14163a" text-anchor="middle" data-k="pct2">%0</text>
+      </svg>
+      <div class="tl"><div class="a">Açılış 6 sn</div><div class="o">Açık 4 sn</div><div class="c">Kapanış 5 sn</div><span class="ph"></span></div>
+      <ul class="log" style="color:#6b6e93"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 GECE GİRİŞİ -->
+<section class="design d4">
+  <div class="notes">
+    <h2>Gece girişi</h2>
+    <p>Atmosferik bir sahne: bina cephesi, gece göğü ve aralanan kapıdan yere düşen ışık. Butonlar alttaki camsı bir şeritte. En “premium” ve duygusal olanı.</p>
+    <div class="sw"><i style="background:#0b1620"></i><i style="background:#2c3a44"></i><i style="background:#eaf4ff"></i><i style="background:#33506a"></i></div>
+    <div class="font">Yazı: Outfit</div>
+    <ul><li>Görsel etkisi en güçlü öneri</li><li>WPF'te vektör olarak çizilir, ek görsel gerekmez</li></ul>
+  </div>
+  <div class="win" data-d="4">
+    <div class="tb"><span class="ti">Kapı Kontrol</span><span class="wc"><span>─</span><span>☐</span><span>✕</span></span></div>
+    <div class="stage">
+      <svg class="scene" viewBox="0 0 800 400" aria-label="Gece bina girişi sahnesi">
+        <defs>
+          <linearGradient id="g4sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111a"/><stop offset="1" stop-color="#14293a"/></linearGradient>
+          <linearGradient id="g4in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8e3"/></linearGradient>
+          <linearGradient id="g4sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebf7" stop-opacity=".55"/><stop offset="1" stop-color="#dcebf7" stop-opacity="0"/></linearGradient>
+          <linearGradient id="g4door" x1="0" x2="1"><stop offset="0" stop-color="#26343e"/><stop offset="1" stop-color="#33444f"/></linearGradient>
+          <clipPath id="g4clip"><rect x="420" y="130" width="220" height="200"/></clipPath>
+        </defs>
+        <rect width="800" height="400" fill="url(#g4sky)"/>
+        <g fill="#cfe3f5" class="stars"></g>
+        <rect x="60" y="60" width="680" height="270" fill="#17232d"/>
+        <g stroke="#1e2e3a" stroke-width="2" class="clad"></g>
+        <rect x="60" y="60" width="680" height="10" fill="#22323e"/>
+        <rect x="420" y="130" width="220" height="200" fill="url(#g4in)"/>
+        <g clip-path="url(#g4clip)"><rect x="470" y="200" width="40" height="130" fill="#aab9c4"/><rect x="560" y="180" width="60" height="150" fill="#b7c5cf"/><rect x="420" y="300" width="220" height="30" fill="#b3c2cc"/></g>
+        <rect x="416" y="126" width="228" height="4" fill="#0c151c"/>
+        <rect x="0" y="330" width="800" height="70" fill="#0c1820"/>
+        <polygon class="spill" points="420,330 640,330 700,400 400,400" fill="url(#g4sp)" opacity="0"/>
+        <rect x="480" y="100" width="100" height="6" rx="3" fill="#dcebf7" opacity=".9"/>
+        <polygon points="480,106 580,106 600,128 460,128" fill="#dcebf7" opacity=".08"/>
+        <g class="door">
+          <rect x="415" y="132" width="230" height="198" fill="url(#g4door)"/>
+          <g fill="#3d505c" class="slats"></g>
+          <rect x="415" y="132" width="3" height="198" fill="#6f8796"/>
+          <rect x="428" y="200" width="5" height="64" rx="2" fill="#9db2bf"/>
+        </g>
+      </svg>
+      <div class="hud"><div><div class="st" data-k="st">Kapalı</div><div class="sub" data-k="sub">Hazır</div></div><div class="pct" data-k="pct">0%</div></div>
+      <div class="dock"><button class="bo" data-a="open">Kapıyı aç</button><button class="bc" data-a="close">Kapat</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 KOMPAKT -->
+<section class="design d5">
+  <div class="notes">
+    <h2>Kompakt pencere</h2>
+    <p>Windows 11'in kendi diline (Fluent, Mica) uyan küçük bir pencere. Halka kapının açıklık yüzdesini, ortadaki minik kapı da hareketi gösterir. Sistem tepsisinden açılan bir araç gibi.</p>
+    <div class="sw"><i style="background:#f3f3f3"></i><i style="background:#1b1b1b"></i><i style="background:#0067c0"></i><i style="background:#fbfbfb"></i></div>
+    <div class="font">Yazı: Segoe UI Variable (Windows'un kendi yazısı)</div>
+    <ul><li>Ekranda en az yer kaplayan öneri</li><li>Windows vurgu rengini ve koyu temayı otomatik alabilir</li></ul>
+  </div>
+  <div class="pair">
+    <div class="win" data-d="5">
+      <div class="tb"><span class="ti">Kapı Kontrol</span><span class="wc"><span>─</span><span>✕</span></span></div>
+      <div class="body">
+        <svg class="ring" viewBox="0 0 200 200" aria-label="Açıklık halkası">
+          <defs><clipPath id="g5c"><circle cx="100" cy="100" r="72"/></clipPath></defs>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="#e1e1e1" stroke-width="8"/>
+          <circle class="arc" cx="100" cy="100" r="88" fill="none" stroke="#0067c0" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="0 553"/>
+          <circle cx="100" cy="100" r="72" fill="#fbfbfb"/>
+          <g clip-path="url(#g5c)">
+            <rect x="20" y="58" width="160" height="96" fill="#e6e6e6"/>
+            <rect x="100" y="70" width="56" height="84" fill="#cfe3f6"/>
+            <rect x="20" y="154" width="160" height="40" fill="#d9d9d9"/>
+            <g class="door"><rect x="98" y="68" width="60" height="86" rx="2" fill="#6b7680"/><rect x="102" y="104" width="3" height="20" fill="#e6e6e6"/></g>
+          </g>
+        </svg>
+        <div><div class="st" data-k="st">Kapalı</div><div class="sub" data-k="sub">Hazır</div></div>
+        <div class="bt"><button class="bo" data-a="open">Kapıyı aç</button><button class="bc" data-a="close">Kapat</button></div>
+        <div class="card"><ul class="log"></ul></div>
+      </div>
+    </div>
+    <div class="notes"><p>Bu boyut, uygulamanın her zaman üstte duran bir mini pencere olarak çalışabileceğini gösterir. Diğer dört tasarımın da “mini mod”u bu düzende yapılabilir.</p></div>
+  </div>
+</section>
+
+<section class="design" style="grid-template-columns:minmax(0,1fr)">
+  <div>
+    <h2>Hareket profili</h2>
+    <p class="lead" style="margin-bottom:18px">Beş tasarımın hepsi aynı eğriyi kullanır. Motor kısa bir ivmeyle hızlanır, hızlı evrede yolun yaklaşık %94'ünü alır, sonra yavaş evrede “yumuşak duruş” yapar. Kırmızı çizgi en son çalıştırdığınız tasarımı izler.</p>
+    <div class="fig"><svg id="chart" aria-label="Kapı konumu ve zaman grafiği"></svg></div>
+  </div>
+</section>
+
+<section class="design" style="grid-template-columns:minmax(0,1fr)">
+  <div>
+    <h2>Netleştirmemiz gerekenler</h2>
+    <p class="lead" style="margin-bottom:20px">Maketler aşağıdaki varsayımlarla hazırlandı. Kodlamaya geçmeden bunları onaylarsanız davranışı kesinleştiririz.</p>
+    <div class="qa">
+      <div><h3>3 saniye sonraki link</h3><p>Metinde “3 saniye sonra kapı açma linki çalışacak” yazıyor. Bunu “3 saniye sonra kapatma linki” olarak varsaydım. Kapatma komutu kapının açılışını kesmiyor, kapı kendi döngüsünü (6 + 4 + 5 sn) tamamlıyor.</p></div>
+      <div><h3>Kapı ekranda nasıl duruyor</h3><p>Kapıyı binanın dışından bakıyormuş gibi çizdim: kapalıyken sağdaki açıklığı örtüyor, açılırken duvarın önünden sola kayıyor.</p></div>
+      <div><h3>Kapat butonu hareket sırasında</h3><p>Açılış ya da açık bekleme sırasında “Kapat”a basınca kapı bulunduğu yerden kapanmaya başlıyor. Kapanırken “Aç”a basınca yeniden açılıyor. Gerçek kapınız böyle mi davranıyor?</p></div>
+      <div><h3>Animasyon gerçek durumu bilmiyor</h3><p>Link bir yanıt döndürmediği için animasyon zamanlamaya dayalı bir tahmindir. Link çağrısı başarısız olursa (ağ yok, sunucu hatası) bunu ekranda uyarı olarak göstereceğiz.</p></div>
+    </div>
+  </div>
+</section>
+</div></main>
+
+<script>
+{
+const OPEN={fast:4,slow:2},CLOSE={fast:3.5,slow:1.5},HOLD=4,SLOW=.14;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function profile(c){
+  const T=c.fast+c.slow,N=Math.round(T*200),pos=[0];let acc=0;
+  for(let i=1;i<=N;i++){
+    const t=i/200;
+    let v=t<c.fast?1:1+(SLOW-1)*sm((t-c.fast)/.35);
+    v*=sm(t/.45)*sm((T-t)/.45);
+    acc+=v;pos.push(acc);
+  }
+  return{T,pos:pos.map(p=>p/acc)};
+}
+const PO=profile(OPEN),PC=profile(CLOSE);
+const at=(pr,t)=>{const i=Math.max(0,Math.min(pr.pos.length-1,t*200));const a=Math.floor(i),b=Math.min(a+1,pr.pos.length-1);return pr.pos[a]+(pr.pos[b]-pr.pos[a])*(i-a)};
+const timeOf=(pr,v)=>{let i=0;while(i<pr.pos.length-1&&pr.pos[i]<v)i++;return i/200};
+const LABEL={closed:'Kapalı',opening:'Açılıyor',open:'Açık',closing:'Kapanıyor'};
+const now=()=>performance.now()/1000;
+const hms=()=>new Date().toLocaleTimeString('tr-TR');
+let lastActive=null;
+
+/* her tasarımın kapıyı çizme biçimi */
+const RENDER={
+  1(r,s){r.q('.door').setAttribute('transform',`translate(${-200*s.p} 0)`);r.q('.spill').setAttribute('opacity',s.p);
+    r.q('.led').setAttribute('fill',s.phase==='closed'?'#555a60':s.phase==='open'?'#3ddc97':'#f2c94c');r.k('bar').style.width=(s.p*100)+'%'},
+  2(r,s){const x=530-200*s.p;r.q('.door').setAttribute('transform',`translate(${-200*s.p} 0)`);
+    r.q('.dimend').setAttribute('x1',x);r.q('.dimend').setAttribute('x2',x);r.q('.dimline').setAttribute('x1',x);
+    r.k('cm').textContent=Math.round(200*s.p);r.k('rem').textContent=s.rem!=null?s.rem.toFixed(1)+' sn':'—';r.k('ph2').textContent=LABEL[s.phase].toLocaleUpperCase('tr-TR')},
+  3(r,s){r.q('.door').setAttribute('transform',`translate(${-200*s.p} 0)`);const tr=r.q('.trail');tr.setAttribute('x',325-200*s.p);tr.setAttribute('width',200*s.p);
+    r.q('.arrow').setAttribute('opacity',s.phase==='opening'?1:0);r.q('.arrowr').setAttribute('opacity',s.phase==='closing'?1:0);
+    r.k('pct2').textContent='%'+Math.round(s.p*100);const ph=r.q('.ph');ph.style.opacity=s.phase==='closed'?0:1;ph.style.left=`calc(${(s.cyc/15)*100}% - 1px)`},
+  4(r,s){r.q('.door').setAttribute('transform',`translate(${-220*s.p} 0)`);const e=645-220*s.p,a=Math.max(420,e);
+    r.q('.spill').setAttribute('points',`${a},330 640,330 ${640+70*s.p},400 ${a-40*s.p},400`);r.q('.spill').setAttribute('opacity',Math.min(1,s.p*1.4));r.k('pct').textContent=Math.round(s.p*100)+'%'},
+  5(r,s){r.q('.door').setAttribute('transform',`translate(${-58*s.p} 0)`);r.q('.arc').setAttribute('stroke-dasharray',`${553*s.p} 553`)}
+};
+
+function makeDoor(root){
+  const d=root.dataset.d,q=sel=>root.querySelector(sel),k=n=>root.querySelector(`[data-k="${n}"]`);
+  const st={phase:'closed',t0:0,off:0,p:0,timer:null},log=root.querySelector('.log'),r={q,k};
+  const write=txt=>{if(!log)return;const li=document.createElement('li');li.innerHTML='<time></time><span></span>';li.firstChild.textContent=hms();li.lastChild.textContent=txt;log.prepend(li);while(log.children.length>3)log.lastChild.remove()};
+  const go=(phase,off=0)=>{st.phase=phase;st.t0=now();st.off=off};
+  const api={
+    open(){write('kapi_ac.php gönderildi');clearTimeout(st.timer);st.timer=setTimeout(()=>write('kapi_kapat.php gönderildi (kontrol, +3 sn)'),3000);
+      if(st.phase==='closed')go('opening');else if(st.phase==='closing')go('opening',timeOf(PO,st.p));else if(st.phase==='open')go('open');lastActive=api},
+    close(){write('kapi_kapat.php gönderildi (manuel)');if(st.phase==='opening'||st.phase==='open'){go('closing',timeOf(PC,1-st.p));lastActive=api}},
+    tick(){const e=now()-st.t0+st.off;let rem=null,cyc=0;
+      if(st.phase==='opening'){st.p=at(PO,e);rem=PO.T-e;cyc=e;if(e>=PO.T){st.p=1;go('open')}}
+      else if(st.phase==='open'){st.p=1;rem=HOLD-e;cyc=6+e;if(e>=HOLD)go('closing')}
+      else if(st.phase==='closing'){st.p=1-at(PC,e);rem=PC.T-e;cyc=10+e;if(e>=PC.T){st.p=0;go('closed')}}
+      else st.p=0;
+      st.cyc=cyc;st.rem=rem!=null?Math.max(0,rem):null;
+      const s=k('st');if(s)s.textContent=LABEL[st.phase];
+      const sub=k('sub');if(sub)sub.textContent=st.phase==='closed'?'Hazır':st.phase==='open'?`${Math.ceil(st.rem)} sn sonra kapanacak`:`%${Math.round(st.p*100)} · ${st.rem.toFixed(1)} sn`;
+      RENDER[d](r,st)},
+    st
+  };
+  root.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if(b)api[b.dataset.a]()});
+  return api;
+}
+
+/* sahne detayları */
+const ns='http://www.w3.org/2000/svg';
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=document.querySelector('.d4 .stars');for(let i=0;i<40;i++){const c=document.createElementNS(ns,'circle');c.setAttribute('cx',rnd()*800);c.setAttribute('cy',rnd()*55);c.setAttribute('r',rnd()*1.2+.3);c.setAttribute('opacity',rnd()*.6+.2);stars.appendChild(c)}
+const clad=document.querySelector('.d4 .clad');for(let y=90;y<330;y+=30){const l=document.createElementNS(ns,'line');l.setAttribute('x1',60);l.setAttribute('x2',740);l.setAttribute('y1',y);l.setAttribute('y2',y);clad.appendChild(l)}
+const slats=document.querySelector('.d4 .slats');for(let x=440;x<645;x+=22){const rc=document.createElementNS(ns,'rect');rc.setAttribute('x',x);rc.setAttribute('y',140);rc.setAttribute('width',3);rc.setAttribute('height',182);slats.appendChild(rc)}
+
+const doors=[...document.querySelectorAll('.win[data-d]')].map(makeDoor);
+document.getElementById('all').addEventListener('click',()=>doors.forEach(x=>x.open()));
+
+/* hareket profili grafiği */
+const ch=document.getElementById('chart');
+const pts=[];for(let t=0;t<=15;t+=.05){let p;if(t<6)p=at(PO,t);else if(t<10)p=1;else p=1-at(PC,t-10);pts.push([t,p])}
+let W=0,H=0,M={l:44,r:16,t:16,b:34};
+const X=t=>M.l+t/15*(W-M.l-M.r),Y=p=>M.t+(1-p)*(H-M.t-M.b);
+function drawChart(){W=ch.clientWidth;H=ch.clientHeight;const narrow=W<520;
+  const bands=[[0,4,'Hızlı'],[4,6,'Yavaş'],[6,10,'Açık'],[10,13.5,'Hızlı'],[13.5,15,'Yavaş']];
+  let h=bands.map(([a,b,n],i)=>`<rect x="${X(a)}" y="${M.t}" width="${X(b)-X(a)}" height="${H-M.t-M.b}" fill="currentColor" opacity="${i%2?.07:.03}"/>`+((!narrow||b-a>2)?`<text x="${(X(a)+X(b))/2}" y="${M.t+18}" text-anchor="middle">${n}</text>`:'')).join('');
+  h+=[0,.5,1].map(p=>`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="currentColor" opacity=".15"/><text x="${M.l-8}" y="${Y(p)+4}" text-anchor="end">%${p*100}</text>`).join('');
+  h+=(narrow?[0,6,10,15]:[0,2,4,6,8,10,12,13.5,15]).map(t=>`<text x="${X(t)}" y="${H-10}" text-anchor="middle">${String(t).replace('.',',')}</text>`).join('');
+  h+=`<path d="M${pts.map(([t,p])=>X(t)+' '+Y(p)).join('L')}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  h+=`<line id="phd" x1="0" x2="0" y1="${M.t}" y2="${H-M.b}" stroke="#e5484d" stroke-width="2" opacity="0"/><circle id="phc" r="5" fill="#e5484d" opacity="0"/>`;
+  ch.innerHTML=h;ch.style.color=getComputedStyle(document.body).color}
+const chartRo=new ResizeObserver(drawChart);chartRo.observe(ch);
+
+function loop(){doors.forEach(x=>x.tick());
+  const l=document.getElementById('phd'),c=document.getElementById('phc');
+  if(l&&lastActive){const s=lastActive.st,on=s.phase!=='closed';l.setAttribute('opacity',on?1:0);c.setAttribute('opacity',on?1:0);
+    l.setAttribute('x1',X(s.cyc));l.setAttribute('x2',X(s.cyc));c.setAttribute('cx',X(s.cyc));c.setAttribute('cy',Y(s.p))}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

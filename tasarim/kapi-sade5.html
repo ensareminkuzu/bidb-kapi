@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapı kontrolü B revizyon</title>
+<meta name="claude:search" content="Sürgülü cam kapıyı uzaktan açıp kapatan masaüstü uygulamasının standart boyutlu (640×680) arayüz maketi. Cam kapı sola kayarak sonunda T dönen, acil çıkış tabelalı kısa bir koridoru açar; duvarda kart okuyucu. Durum ve uyarı alanı, Kapıyı aç / Kapıyı kapat butonları, açık-koyu tema düğmesi. Windows uygulama maketi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: boyut karşılaştırma panosu
+   IDEA aynı uygulama üç gerçek pencere boyutunda, piksel oranları korunarak
+   PICTURE üç çalışan pencere maketi, sayfaya sığacak kadar orantılı küçültülmüş
+   COLOUR sade kapı kontrolü tasarımının renkleri; sayfa nötr gri
+   TYPE Segoe UI Variable, yedek Inter
+   LAYOUT solda boyut bilgisi, sağda maket; dar ekranda alt alta */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101113);--ink:light-dark(#16181b,#e9eaec);--mute:light-dark(#62666d,#9da1a8);--line:light-dark(#d8dbe0,#2a2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+.lead{color:var(--mute);max-width:66ch;margin:0}
+.size{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px 40px;padding-block:40px;border-top:1px solid var(--line)}
+.size:first-of-type{margin-top:28px;border-top:0}
+.dim{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side p{color:var(--mute);margin:10px 0;font-size:15px}
+.side dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:14px}
+.side dt{color:var(--mute)}.side dd{margin:0}
+.scale{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:860px){.size{grid-template-columns:minmax(0,1fr)}}
+.fit{position:relative;width:100%}
+.frame{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* Pencere */
+.win{--w:#fff;--t:#1d2025;--m:#7a7f87;--l:#e6e8eb;--wall:#f1f2f4;--ds:#2b2f36;--rail:#4b5563;--acc:#3b82e0;
+  --c-back:#eef1f4;--c-side:#e2e6ea;--c-floor:#d9dee3;--c-ceil:#f6f7f9;--c-bback:#c8cfd6;--c-ndeep:#a7b0b9;--desk-top:#ddd5c9;--desk-edge:#b9ae9f;--desk-front:#aea392;--desk-side:#c8beb0;--grain:#9c917f;--c-dframe:#7f8891;--alu1:#d3d8dd;--alu2:#a9b1b9;--c-bfloor:#cfd5db;--c-bceil:#e3e7eb;--c-ret:#f4f6f8;--glass:#cfe3ee;--frost:#ffffff;--reader:#2b2f36;
+  width:100%;height:100%;display:flex;flex-direction:column;background:var(--w);color:var(--t);border:1px solid var(--l);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 16px 40px rgba(20,24,30,.10);padding:calc(var(--pad)*.55) var(--pad) var(--pad);overflow:hidden}
+.win.dark{--w:#1b1d21;--t:#eceef1;--m:#8d929a;--l:#2c2f35;--wall:#22252a;--ds:#cfd3d9;--rail:#9aa1ab;--acc:#4f93ea;
+  --c-back:#30343a;--c-side:#2a2e33;--c-floor:#25282d;--c-ceil:#33373d;--c-bback:#1f2226;--c-ndeep:#121417;--desk-top:#5d5851;--desk-edge:#46423c;--desk-front:#3d3a35;--desk-side:#4f4a44;--grain:#2f2c28;--c-dframe:#3d434a;--alu1:#6f777f;--alu2:#4b5259;--c-bfloor:#1d2024;--c-bceil:#26292e;--c-ret:#3a3e45;--glass:#7fa9c2;--frost:#d9e4ea;--reader:#0f1012;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.win.s{--pad:20px;--fst:21px;--fh:12.5px;--fb:14px;--bh:42px;--gap:12px}
+.win.m{--pad:32px;--fst:30px;--fh:15px;--fb:16px;--bh:54px;--gap:18px}
+.win.l{--pad:40px;--fst:40px;--fh:17px;--fb:18px;--bh:64px;--gap:22px}
+.win,.win *{transition-property:background,color,border-color,fill;transition-duration:.3s}
+.tb{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.08em;color:var(--m);text-transform:uppercase;flex:none}
+.wc{letter-spacing:0;display:flex;gap:12px;align-items:center}
+.wc>span{opacity:.8}
+.theme{display:grid;place-items:center;width:30px;height:26px;margin-right:4px;border:1px solid var(--l);border-radius:6px;background:transparent;color:var(--m);cursor:pointer}
+.theme svg{width:15px;height:15px}
+.theme .sun{display:none}.dark .theme .sun{display:block}.dark .theme .moon{display:none}
+.body{flex:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"info" "stage" "bt";gap:var(--gap);margin-top:calc(var(--gap)*1.2)}
+.win.l .body{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage info" "stage bt";column-gap:44px}
+.info{grid-area:info}
+.srow{display:flex;align-items:center;gap:calc(var(--fst)*.38)}
+.srow .dot{width:calc(var(--fst)*.36);height:calc(var(--fst)*.36);border-radius:50%;background:var(--m);flex:none}
+.srow span{font-size:var(--fst);font-weight:500;letter-spacing:-.015em;line-height:1.15}
+.msg{display:grid;margin-top:calc(var(--gap)*.7)}
+.msg>*{grid-area:1/1}
+.hint,.toast{display:flex;gap:10px;align-items:center;padding:calc(var(--fh)*.75) calc(var(--fh)*1.05);border-radius:8px;font-size:var(--fh);line-height:1.4}
+.hint{background:color-mix(in srgb,var(--t) 4%,var(--w));border:1px solid var(--l);border-left:3px solid color-mix(in srgb,var(--t) 22%,var(--w));color:var(--m);transition:opacity .35s}
+.toast{border:1px solid var(--l);border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--w));color:var(--t);opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s;pointer-events:none}
+.msg.on .hint{opacity:0}.toast.show{opacity:1;transform:none}
+.hint svg,.toast svg{width:calc(var(--fh)*1.35);height:calc(var(--fh)*1.35);flex:none}.toast svg{color:var(--acc)}
+.win.l .msg{margin-top:20px}
+.stage{grid-area:stage;display:flex;align-items:center;justify-content:center;min-height:0}
+.scene{width:100%;height:100%;display:block}
+.bt{grid-area:bt;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--gap)*.8)}
+.win.l .bt{grid-template-columns:1fr;align-self:end}
+.bt button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:var(--bh);border-radius:8px;font:500 var(--fb) "Segoe UI Variable","Segoe UI",Inter,sans-serif;cursor:pointer}
+.bt svg{width:calc(var(--fb)*1.15);height:calc(var(--fb)*1.15);flex:none}
+.bo{background:var(--acc);color:#fff;border:1px solid transparent}
+.bc{background:var(--w);color:var(--t);border:1.5px solid var(--t)}
+.bt button:disabled{opacity:.4;cursor:default}
+.bc.send:disabled{opacity:1;background:var(--t);color:var(--w)}
+.bc.done:disabled{opacity:1;background:#30a46c;border-color:#30a46c;color:#fff}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---- Yerleşim alternatifleri (sahne aynı) ---- */
+.win.a,.win.b,.win.c{--pad:30px;--fst:28px;--fh:14.5px;--fb:16px;--bh:52px;--gap:18px}
+.win.a .info,.win.b .info,.win.c .info{display:contents}
+.win.a .srow,.win.b .srow,.win.c .srow{grid-area:st}
+.win.a .msg,.win.b .msg,.win.c .msg{grid-area:msg;margin-top:0}
+.win.a .stage,.win.b .stage,.win.c .stage{border-radius:10px;overflow:hidden;border:1px solid var(--l)}
+/* A: yan panel */
+.win.a .body{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"stage st" "stage msg" "stage ." "stage bt";column-gap:30px;row-gap:16px}
+.win.a .srow{padding-top:6px}
+.win.a .bt{grid-template-columns:1fr;gap:12px}
+.win.a .side-n{grid-area:stage}
+/* B: sahne önde, alt çubuk */
+.win.b{padding:0}
+.win.b .tb{padding:14px 22px 12px}
+.win.b .body{margin-top:0;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"stage stage" "st bt" "msg bt";column-gap:28px;row-gap:8px;padding-bottom:22px}
+.win.b .stage{grid-area:stage;border-radius:0;border-width:1px 0;margin-bottom:12px}
+.win.b .srow{padding-left:26px;align-self:end}
+.win.b .srow span{font-size:22px}
+.win.b .msg{padding-left:26px;align-self:start}
+.win.b .hint,.win.b .toast{padding:6px 0 0;border:0;background:none;font-size:13.5px}
+.win.b .hint svg,.win.b .toast svg{display:none}
+.win.b .toast{color:var(--acc)}
+.win.b .bt{grid-template-columns:170px 170px;align-self:center;padding-right:26px;gap:12px}
+/* C: dar dikey */
+.win.c{--pad:22px;--fb:15px;--bh:48px;--gap:14px}
+.win.c .body{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"st" "stage" "msg" "bt";margin-top:14px}
+.win.c .srow{justify-self:start;padding:7px 14px 7px 12px;border:1px solid var(--l);border-radius:999px;background:color-mix(in srgb,var(--t) 3%,var(--w))}
+.win.c .srow span{font-size:15px;font-weight:600}
+.win.c .srow .dot{width:9px;height:9px}
+.win.c .hint,.win.c .toast{font-size:13px}
+.win.c .bt{grid-template-columns:1fr;gap:10px}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>Kapı kontrolü · B yerleşimi</h1>
+  <p class="lead">Seçilen B yerleşimi: kapı sahnesi önde ve kenardan kenara, durum ve butonlar alttaki tek çubukta. “Kapıyı aç”a basıp deneyin; sağ üstteki ay/güneş düğmesi açık ve koyu tema arasında geçiş yapar.</p>
+
+  <section class="size">
+    <div class="side">
+      <h2>B · Sahne önde, alt çubuk</h2><div class="dim">760 × 600 px</div>
+      <p>Pencere açılınca ilk görülen kapı. Durum ve bilgi notu altta solda, iki buton aynı çubukta sağda yan yana. Sahne pencerenin kenarlarına kadar uzanır.</p>
+      <dl><dt>Kullanım</dt><dd>Masaüstü, dizüstü</dd><dt>En küçük</dt><dd>640 × 520 px</dd><dt>Düzen</dt><dd>Sahne üstte, kontrol altta</dd></dl>
+    </div>
+    <div><div class="fit" data-w="760" data-h="600"><div class="frame"><div class="win b"></div></div></div><div class="scale"></div></div>
+  </section>
+
+</div></main>
+
+<template id="tpl">
+  <div class="tb"><span>BİDB / Kapı kontrol</span><span class="wc"><button class="theme" type="button" aria-label="Koyu temaya geç" title="Tema değiştir"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button><span>─</span><span>▢</span><span>✕</span></span></div>
+  <div class="body">
+  <div class="info">
+    <div class="srow"><i class="dot"></i><span data-k="st">Kapı kapalı</span></div>
+    <div class="msg"><div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M15.5 12h.01M2.5 20.5h19"/></svg><span data-k="hint">Kapıyı açmak için “Kapıyı aç” butonuna basın. Kapı yaklaşık 15 saniye sonra kendiliğinden kapanır.</span></div>
+      <div class="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg><span>Kapı açma komutu gönderildi. Eğer kapı otomatik olarak kapanmazsa “Kapıyı kapat” butonu ile kapıyı manuel olarak kapatın.</span></div>
+    </div>
+  </div>
+  <div class="stage"><svg class="scene" viewBox="-36 0 476 252" preserveAspectRatio="xMidYMid meet" aria-label="Sürgülü cam kapı ve arkasındaki koridor">
+    <!-- sahne alanı doldurur: duvar tavana kadar, zemin öne doğru uzar -->
+    <linearGradient id="ffG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c-floor)"/><stop offset="1" style="stop-color:var(--wall)"/></linearGradient>
+    <linearGradient id="ceilSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <rect class="xwall" x="-600" y="-400" width="1700" height="652" fill="var(--wall)"/>
+    <rect class="xceil" x="-600" y="-400" width="1700" height="4" fill="var(--c-dframe)" opacity=".35"/>
+    <rect class="xceilsh" x="-600" y="-396" width="1700" height="22" fill="url(#ceilSh)"/>
+    <rect class="xfloor" x="-600" y="252" width="1700" height="400" fill="url(#ffG)"/>
+    <rect x="-600" y="252" width="1700" height="1.2" fill="var(--c-dframe)" opacity=".35"/>
+    <rect x="-600" y="248" width="1700" height="4" fill="var(--c-dframe)" opacity=".12"/>
+    <rect x="200" y="252" width="192" height="2.4" rx="1" fill="var(--c-dframe)" opacity=".55"/>
+    <polygon points="206,30 386,30 330,86 262,86" fill="var(--c-ceil)"/>
+    <polygon points="206,252 386,252 330,182 262,182" fill="var(--c-floor)"/>
+    <polygon points="206,30 262,86 262,182 206,252" fill="var(--c-side)"/>
+    <polygon points="386,30 330,86 330,182 386,252" fill="var(--c-side)"/>
+    <!-- plan: girinti kapıya yakın sol duvarda, koridor genişliğinin ~1/3'ü kadar derin; içinde koridora bakan masa -->
+    <clipPath id="nicheClip"><polygon points="211.3,56.4 234.6,74.4 234.6,216.3 211.3,245.4"/></clipPath>
+    <g clip-path="url(#nicheClip)">
+      <rect x="196" y="50" width="40" height="200" fill="var(--c-ndeep)"/>
+      <polygon points="211.3,56.4 234.6,74.4 196,74.4 196,56.4" fill="var(--c-bceil)"/>
+      <polygon points="211.3,245.4 234.6,216.3 196,216.3 196,245.4" fill="var(--c-bfloor)"/>
+      <rect x="196" y="74.4" width="38.6" height="141.9" fill="var(--c-bback)"/>
+      <rect x="226" y="74.4" width="8.6" height="141.9" fill="#000" opacity=".06"/>
+      <!-- masa -->
+      <polygon points="222.1,231.9 230.1,221.9 230.1,177 222.1,182" fill="var(--desk-side)"/>
+      <rect x="196" y="182" width="26.1" height="49.9" fill="var(--desk-front)"/>
+      <polygon points="199.4,179.9 222.1,179.9 230.1,174.9 209.8,174.9" fill="var(--desk-top)"/>
+      <g stroke="var(--grain)" stroke-width=".5" fill="none" opacity=".55">
+        <path d="M196 194.5C204 193.6 213 195.4 222 194.6M196 206.5C205 207.4 214 205.6 222 206.8M196 219C204 218.2 213 219.8 222 219.1"/>
+        <path d="M222.1 197C225 194.8 227.4 192.6 230.1 190.5M222.1 209.4C225 207 227.6 204.2 230.1 201.7M222.1 221.9C225 219.2 227.7 215.6 230.1 212.9"/>
+        <path d="M204.5 179.9C207.6 178.4 210.6 176.6 213.4 174.9M213 179.9C215.6 178.2 217.9 176.6 220.4 174.9"/>
+      </g>
+      <polygon points="199.4,179.9 222.1,179.9 222.1,182.6 199.4,182.6" fill="var(--desk-edge)"/>
+      <polygon points="222.1,179.9 230.1,174.9 230.1,177.4 222.1,182.6" fill="var(--desk-edge)"/>
+    </g>
+    <line x1="234.6" y1="74.4" x2="234.6" y2="216.3" stroke="var(--l)"/>
+    <line x1="211.3" y1="56.4" x2="211.3" y2="245.4" stroke="var(--c-ret)" stroke-width="2"/>
+    <line x1="211.3" y1="56.4" x2="234.6" y2="74.4" stroke="var(--l)"/>
+    <!-- sağ duvarda odanın kapısı (koridorun ortasına doğru) -->
+    <polygon points="372.4,84.7 358.6,90.5 358.6,217.8 372.4,235" fill="var(--c-dframe)"/>
+    <linearGradient id="aluG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--alu2)"/><stop offset=".45" style="stop-color:var(--alu1)"/><stop offset="1" style="stop-color:var(--alu2)"/></linearGradient>
+    <polygon points="371.2,86.3 359.8,92.1 359.8,219.3 371.2,233.5" fill="url(#aluG)"/>
+    <polygon points="369.8,89.4 361.2,93.9 361.2,217.6 369.8,230.4" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>
+    <line x1="361.2" y1="155" x2="369.8" y2="159.2" stroke="var(--c-dframe)" stroke-width=".6" opacity=".6"/>
+    <!-- kapı kolu: bel hizasında, cam kapıya yakın kenarda; duvardan çıkıntılı, ucu koridorun sonuna bakar -->
+    <line x1="368.4" y1="167.6" x2="362.2" y2="164.8" stroke="#000" stroke-opacity=".22" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="369.6" cy="164.9" rx="1.1" ry="2.6" fill="var(--ds)"/>
+    <line x1="369.6" y1="164.9" x2="366.6" y2="165.3" stroke="var(--ds)" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="366.6" y1="165.3" x2="360.8" y2="162.2" stroke="var(--ds)" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="366" y1="164.6" x2="361.4" y2="162.1" stroke="#fff" stroke-opacity=".35" stroke-width=".5" stroke-linecap="round"/>
+    <rect x="262" y="86" width="68" height="96" fill="var(--c-back)"/>
+    <line x1="230" y1="222" x2="362" y2="222" stroke="var(--l)"/>
+    <line x1="246" y1="202" x2="346" y2="202" stroke="var(--l)"/>
+    <rect x="276" y="55" width="40" height="3" rx="1.5" fill="var(--w)" opacity=".9"/>
+    <rect x="285" y="76" width="22" height="2" rx="1" fill="var(--w)" opacity=".9"/>
+    <polygon points="244,68 262,86 244,86" fill="var(--c-bceil)"/>
+    <rect x="244" y="86" width="18" height="96" fill="var(--c-bback)"/>
+    <polygon points="244,182 262,182 244,204.5" fill="var(--c-bfloor)"/>
+    <polygon points="348,68 330,86 348,86" fill="var(--c-bceil)"/>
+    <rect x="330" y="86" width="18" height="96" fill="var(--c-bback)"/>
+    <polygon points="348,182 330,182 348,204.5" fill="var(--c-bfloor)"/>
+    <line x1="244" y1="182" x2="348" y2="182" stroke="var(--l)"/>
+    <line x1="244" y1="68" x2="244" y2="204.5" stroke="var(--c-ret)" stroke-width="2.5"/>
+    <line x1="348" y1="68" x2="348" y2="204.5" stroke="var(--c-ret)" stroke-width="2.5"/>
+    <g>
+      <rect x="246" y="88" width="25" height="9" rx="1" fill="#179c4a"/>
+      <path d="M252.5 92.5H248M249.9 90.6L248 92.5L249.9 94.4" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="257.2" cy="89.9" r=".9" fill="#fff"/>
+      <path d="M257 91.2L256 93.4L254.6 95.6M256 93.4L257.8 94.6L258.6 96M256.6 91.8L255 92.6M256.8 91.6L258.8 92.6" stroke="#fff" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      <rect x="262.5" y="89.4" width="6" height="6.6" fill="none" stroke="#fff" stroke-width=".7"/>
+    </g>
+    <rect x="206" y="30" width="180" height="222" fill="none" stroke="var(--m)" stroke-width="1.4"/>
+    <!-- mekanizmadan kart okuyucuya duvar üstü kablo kanalı -->
+    <rect x="-7.5" y="23" width="5" height="94" rx="1" fill="var(--alu1)" stroke="var(--c-dframe)" stroke-width=".6"/>
+    <line x1="-5" y1="24" x2="-5" y2="116" stroke="var(--c-dframe)" stroke-width=".4" opacity=".5"/>
+    <rect x="-9" y="22" width="8" height="3" rx="1" fill="var(--c-dframe)"/>
+    <g>
+      <rect x="-14" y="116" width="18" height="30" rx="3" fill="var(--reader)"/>
+      <circle cx="-5" cy="126" r="4.5" fill="none" stroke="var(--wall)" stroke-width="1" opacity=".7"/>
+      <circle class="led" cx="-5" cy="140" r="1.8" fill="#e5484d"/>
+    </g>
+    <rect x="10" y="14" width="426" height="6" rx="3" fill="var(--rail)"/>
+    <!-- kapı mekanizması: rayı ve motoru örten alüminyum kutu -->
+    <linearGradient id="hdrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--alu1)"/><stop offset=".55" style="stop-color:var(--alu1)"/><stop offset="1" style="stop-color:var(--alu2)"/></linearGradient>
+    <rect x="-10" y="3" width="450" height="20" rx="2" fill="url(#hdrG)" stroke="var(--c-dframe)" stroke-width=".8"/>
+    <rect x="-10" y="3" width="7" height="20" rx="2" fill="var(--c-dframe)"/>
+    <rect x="433" y="3" width="7" height="20" rx="2" fill="var(--c-dframe)"/>
+    <line x1="-3" y1="18.5" x2="433" y2="18.5" stroke="var(--c-dframe)" stroke-width=".5" opacity=".7"/>
+    <g stroke="var(--c-dframe)" stroke-width=".9" stroke-linecap="round" opacity=".8">
+      <line x1="392" y1="8" x2="392" y2="15"/><line x1="397" y1="8" x2="397" y2="15"/><line x1="402" y1="8" x2="402" y2="15"/><line x1="407" y1="8" x2="407" y2="15"/><line x1="412" y1="8" x2="412" y2="15"/>
+    </g>
+    <circle cx="423" cy="11.5" r="1.6" class="hled" fill="#30a46c"/>
+    <!-- sinyal: okuyucuda dalga, kanal ve mekanizma boyunca kuyruklu ışık, motorda varış -->
+    <g class="sigfx" opacity="0">
+      <circle class="rip" cx="-5" cy="126" r="5" fill="none" stroke="var(--acc)" stroke-width="1"/>
+      <circle class="rip" cx="-5" cy="126" r="5" fill="none" stroke="var(--acc)" stroke-width="1"/>
+      <path class="strack" d="M-5 116V13H402" fill="none" stroke="var(--acc)" stroke-width="1.1" stroke-linecap="round" opacity=".35"/>
+      <path class="stail" data-l="70" d="M-5 116V13H402" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" opacity=".12"/>
+      <path class="stail" data-l="40" d="M-5 116V13H402" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" opacity=".28"/>
+      <path class="stail" data-l="18" d="M-5 116V13H402" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+      <circle class="shalo" r="6" fill="var(--acc)" opacity=".22"/>
+      <circle class="shead" r="2.3" fill="#fff" stroke="var(--acc)" stroke-width="1.4"/>
+    </g>
+    <rect class="motor" x="389" y="6" width="26" height="11" rx="2" fill="var(--acc)" opacity="0"/>
+    <circle class="mring" cx="402" cy="11.5" r="4" fill="none" stroke="var(--acc)" stroke-width="1" opacity="0"/>
+    <g class="door">
+      <rect x="201" y="24" width="190" height="228" fill="var(--glass)" fill-opacity=".28" stroke="var(--ds)" stroke-width="1.6"/>
+      <polygon points="222,24 252,24 206,92 206,48" fill="#fff" opacity=".35"/>
+      <polygon points="340,252 360,252 391,206 391,176" fill="#fff" opacity=".22"/>
+      <rect x="201" y="98" width="190" height="34" fill="var(--frost)" fill-opacity=".55"/>
+      <text x="296" y="112" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ds)" font-family="Segoe UI Variable,Segoe UI,Inter,sans-serif">Bilgi İşlem</text>
+      <text x="296" y="126" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ds)" font-family="Segoe UI Variable,Segoe UI,Inter,sans-serif">Daire Başkanlığı</text>
+      <rect x="378" y="160" width="4" height="46" rx="2" fill="var(--ds)"/>
+    </g>
+  </svg></div>
+  <div class="bt">
+    <button class="bo" data-a="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>Kapıyı aç</button>
+    <button class="bc" data-a="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Kapıyı kapat</button>
+  </div>
+  </div>
+</template>
+
+<script>
+{
+const OPEN={fast:4,slow:2},CLOSE={fast:3.5,slow:1.5},HOLD=4,SLOW=.14,TRAVEL=186;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function profile(c){const T=c.fast+c.slow,N=Math.round(T*200),pos=[0];let acc=0;
+  for(let i=1;i<=N;i++){const t=i/200;let v=t<c.fast?1:1+(SLOW-1)*sm((t-c.fast)/.35);v*=sm(t/.45)*sm((T-t)/.45);acc+=v;pos.push(acc)}
+  return{T,pos:pos.map(p=>p/acc)}}
+const PO=profile(OPEN),PC=profile(CLOSE);
+const at=(pr,t)=>{const i=Math.max(0,Math.min(pr.pos.length-1,t*200)),a=Math.floor(i),b=Math.min(a+1,pr.pos.length-1);return pr.pos[a]+(pr.pos[b]-pr.pos[a])*(i-a)};
+const SIG=1.6,RIP=.6,T0=.3,T1=1.4;
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-((-2*x+2)**3)/2};
+const LABEL={signal:'Kapı açılıyor',closed:'Kapı kapalı',opening:'Kapı açılıyor',open:'Kapı açık',closing:'Kapı kapanıyor'};
+const HINT_C='Kapıyı açmak için “Kapıyı aç” butonuna basın. Kapı yaklaşık 15 saniye sonra kendiliğinden kapanır.',HINT_B='Kapı birkaç saniye içinde kendiliğinden kapanacak. Kapanmazsa “Kapıyı kapat” butonunu kullanın.';
+const now=()=>performance.now()/1000;
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const SPIN='<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const tpl=document.getElementById('tpl');
+
+function makeDoor(root){
+  root.appendChild(tpl.content.cloneNode(true));
+  const q=s=>root.querySelector(s),door=q('.door'),led=q('.led'),stEl=q('[data-k="st"]'),btns=[...root.querySelectorAll('.bt button')];
+  const bc=q('.bc'),toast=q('.toast'),msg=q('.msg'),hint=q('[data-k="hint"]'),dot=q('.dot'),motor=q('.motor'),hled=q('.hled'),fx=q('.sigfx'),rips=[...root.querySelectorAll('.rip')],strack=q('.strack'),tails=[...root.querySelectorAll('.stail')],shead=q('.shead'),shalo=q('.shalo'),mring=q('.mring'),spath=strack,SL=strack.getTotalLength();
+  const st={phase:'closed',t0:0,p:0,cs:null,cmode:'idle'};
+  const go=ph=>{st.phase=ph;st.t0=now()};
+  const api={
+    open(){if(st.phase!=='closed')return;go('signal');
+      toast.classList.add('show');msg.classList.add('on');clearTimeout(st.tt);st.tt=setTimeout(()=>{toast.classList.remove('show');msg.classList.remove('on')},7000)},
+    close(){if(st.phase!=='closed')return;st.cs=now()},
+    tick(){const e=now()-st.t0;let cmode='idle',nudge=0;
+      if(st.cs!=null){const c=now()-st.cs;if(c<1)cmode='send';else if(c<2.6){cmode='done';const k=(c-1)/.5;nudge=k<1?Math.sin(k*Math.PI)*2.5:0}else st.cs=null}
+      if(cmode!==st.cmode){st.cmode=cmode;bc.classList.toggle('send',cmode==='send');bc.classList.toggle('done',cmode==='done');
+        bc.innerHTML=cmode==='send'?SPIN+'Kapatılıyor…':cmode==='done'?CHECK+'Kapı kapatıldı':LOCK+'Kapıyı kapat'}
+      if(st.phase==='signal'){st.p=0;if(e>=SIG)go('opening')}
+      else if(st.phase==='opening'){st.p=at(PO,e);if(e>=PO.T){st.p=1;go('open')}}
+      else if(st.phase==='open'){st.p=1;if(e>=HOLD)go('closing')}
+      else if(st.phase==='closing'){st.p=1-at(PC,e);if(e>=PC.T){st.p=0;go('closed')}}
+      door.setAttribute('transform',`translate(${-TRAVEL*st.p+nudge} 0)`);
+      stEl.textContent=cmode==='send'?'Kapı kapatılıyor':LABEL[st.phase];
+      hint.textContent=st.phase==='closed'?HINT_C:HINT_B;
+      dot.style.background=st.phase==='open'?'#30a46c':st.phase==='closed'&&cmode==='idle'?'':'var(--acc)';
+      const busy=st.phase!=='closed';btns.forEach(b=>b.disabled=busy||cmode!=='idle');
+      led.setAttribute('fill',busy?'#30a46c':'#e5484d');
+      /* sinyal sahnesi */
+      const sigOn=st.phase==='signal',te=sigOn?e:(st.phase==='opening'?SIG+e:99);
+      fx.setAttribute('opacity',te<SIG+.7?(te<SIG?1:1-(te-SIG)/.7):0);
+      rips.forEach((r,i)=>{const k=(te-i*.22)/RIP;r.setAttribute('r',5+13*ease(k));r.setAttribute('opacity',k>0&&k<1?.6*(1-k):0)});
+      const u=ease((te-T0)/(T1-T0)),hd=u*SL,pt=spath.getPointAtLength(Math.min(hd,SL));
+      strack.setAttribute('stroke-dasharray',`${hd} ${SL}`);
+      tails.forEach(t=>{const l=+t.dataset.l;t.setAttribute('stroke-dasharray',`${l} ${SL*2}`);t.setAttribute('stroke-dashoffset',l-hd)});
+      const vis=te>T0&&te<T1+.05?1:0;[shead,shalo].forEach(c=>{c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('opacity',c===shalo?.22*vis:vis)});
+      tails.forEach(t=>t.style.visibility=vis?'visible':'hidden');
+      const ak=(te-T1)/.55;mring.setAttribute('r',4+10*ease(ak));mring.setAttribute('opacity',ak>0&&ak<1?.7*(1-ak):0);
+      const moving=st.phase==='opening'||st.phase==='closing';
+      motor.setAttribute('opacity',ak>0&&ak<1?.4*(1-ak)+.12:moving?.12+.08*Math.sin(now()*5):0);
+      hled.setAttribute('fill',moving||(sigOn&&te>T1)?'var(--acc)':'#30a46c');
+      led.setAttribute('opacity',cmode==='send'?(Math.floor(now()*6)%2?1:.25):1)}
+  };
+  root.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if(b&&!b.disabled)api[b.dataset.a]()});
+  return api;
+}
+const wins=[...document.querySelectorAll('.win')],doors=wins.map(makeDoor);
+
+/* tema: düğme üç pencereyi birden değiştirir */
+const applyTheme=d=>wins.forEach(w=>{w.classList.toggle('dark',d);w.querySelector('.theme').setAttribute('aria-label',d?'Açık temaya geç':'Koyu temaya geç')});
+let saved=null;try{saved=localStorage.getItem('kapi-tema')}catch(e){}
+applyTheme(saved==='dark');
+wins.forEach(w=>w.querySelector('.theme').addEventListener('click',()=>{const d=!w.classList.contains('dark');applyTheme(d);try{localStorage.setItem('kapi-tema',d?'dark':'light')}catch(e){}}));
+
+/* gerçek piksel boyutunu koruyup sayfaya sığdır */
+const fits=[...document.querySelectorAll('.fit')];
+function layout(){fits.forEach(f=>{const W=+f.dataset.w,H=+f.dataset.h,fr=f.firstElementChild,k=Math.min(1,f.clientWidth/W);
+  fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform=`scale(${k})`;f.style.height=(H*k)+'px';
+  f.nextElementSibling.textContent=k>=.999?'Gerçek boyutta gösteriliyor':`%${Math.round(k*100)} ölçekte gösteriliyor`})}
+const fitRo=new ResizeObserver(layout);fits.forEach(f=>fitRo.observe(f));layout();
+/* sahneyi alanın oranına göre genişlet: boşluk kalmasın, ek yükseklik üste (tavan) ve alta (zemin) dağılsın */
+document.querySelectorAll('.stage').forEach(st=>{const svg=st.querySelector('.scene'),q=c=>svg.querySelector(c);
+  const fill=()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+    let vw=476,vh=252,x=-36,y=0;const a=w/h;
+    if(a<vw/vh){const nh=vw/a,ex=nh-vh;y=-ex*.45;vh=nh}else{const nw=vh*a;x=-36-(nw-vw)/2;vw=nw}
+    svg.setAttribute('viewBox',`${x} ${y} ${vw} ${vh}`);
+    const top=Math.min(y,-8);q('.xceil').setAttribute('y',top);q('.xceilsh').setAttribute('y',top+4);
+    q('.xfloor').setAttribute('height',Math.max(0,y+vh-252)+2)};
+  new ResizeObserver(fill).observe(st);fill()});
+
+(function loop(){doors.forEach(d=>d.tick());requestAnimationFrame(loop)})();
+}
+</script>
+</body>
+</html>

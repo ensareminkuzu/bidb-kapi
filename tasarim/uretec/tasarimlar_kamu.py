@@ -1,0 +1,75 @@
+# KAMU / BİDB on tasarım: metinler ve renk paletleri. Parça seçimleri tasarimlar_kamu.js içinde.
+# Satır biçimi: (kimlik, ad, açıklama, malzeme, elemanlar, arayüz yazı tipi, buton köşe yarıçapı,
+#               gündüz renkleri, gece için elle düzeltmeler, (zemin derz tipi, derz aralığı))
+# Gerçek malzemeler sabit: ön duvar beton, oda kapısı alüminyum, masa ahşap.
+BASLIK = 'Kapı kontrolü · BİDB kamu tasarımları'
+H1 = 'Kapı kontrolü · Bilgi İşlem Daire Başkanlığı için on tasarım'
+LEAD = ('Gerçek mekâna sadık on tasarım: ön duvar <b>beton</b>, oda kapısı <b>alüminyum</b>, masa <b>ahşap</b>, kapı cam ve alüminyum mekanizmalı. '
+        'Değişen yalnızca betonun yüzeyi, zemin, alüminyumun rengi, ahşabın tonu, tabela, ışık ve arayüz. '
+        'Kart okuyucu binadaki gerçek cihaz: mavi ekranlı, temassız kartlı koyu panel. Hepsi modern, sade ve kamu kurumuna yakışır çizgide. <b>Açık tema gündüz</b>, <b>koyu tema gece</b>; başlıktaki ay/güneş düğmesiyle ya da aşağıdaki düğmeyle geçin.')
+JS = ['parcalar.js', 'tasarimlar_kamu.js']
+LOGO = '../varlik/logo.png'   # kurum logosu, camdaki yazının üstünde
+SEGOE = '"Segoe UI Variable","Segoe UI",sans-serif'
+
+P = [
+ ('d1', 'Brüt beton · lacivert', 'Kurumsal ve güven veren. Kalıp izli brüt beton, cilalı beton zemin, lacivert kurum rengi.',
+  'Brüt beton · cilalı beton zemin · doğal eloksal alüminyum · meşe masa',
+  'İnce alüminyum çerçeveli cam kapı, güvenlik noktaları, boru kol · tabela: lacivert panel üzerinde beyaz yazı · düz alüminyum oda kapısı',
+  '"Segoe UI",sans-serif', '6px',
+  dict(wall='#b8b6b1', cwall='#e6e4df', cback='#eeece8', cfloor='#a9a7a2', cceil='#f2f1ee', desk='#c9a57a', dframe='#3a3d42', alu1='#dfe2e5', alu2='#a6acb2', reader='#111214', acc='#1f3a5f', w='#f5f5f3', t='#18202b', L='#fff1dc', glass='#dbe6ea', frost='#eef1f2', ds='#1b2430', sg='#ffffff', x1='#1f3a5f', x2='#2a2d31', x3='#1f3a5f', x4='#b9c0c6', x5='#d9dde1', x6='#8a9097'),
+  {'x1': '#1c3557', 'sg': '#ffffff'}, ('tiles', 120)),
+ ('d2', 'Açık beton · petrol', 'Ferah ve çağdaş. Prefabrik beton paneller, terrazzo zemin, petrol mavisi vurgu.',
+  'Prefabrik beton panel · terrazzo zemin · doğal alüminyum · dişbudak masa',
+  'Çerçevesiz cam, iki şerit buzlu güvenlik bandı, yassı kol · tabela: boydan buzlu cam bant · gözetleme camlı alüminyum oda kapısı',
+  SEGOE, '8px',
+  dict(wall='#cfccc6', cwall='#ecebe7', cback='#f3f2ef', cfloor='#d8d4cc', cceil='#f6f5f3', desk='#d9c3a0', dframe='#4a4e52', alu1='#e3e5e7', alu2='#b0b5ba', reader='#d8dbde', acc='#0f5e6b', w='#f6f6f4', t='#14262a', L='#fff3e0', glass='#dde8ea', frost='#f4f6f5', ds='#15282c', sg='#0f3f48', x1='#0f5e6b', x2='#3a3f44', x3='#0f5e6b', x4='#bcc2c7', x5='#dfe2e5', x6='#8c9399'),
+  {'sg': '#eef3f3'}, ('tiles', 80)),
+ ('d3', 'Antrasit beton · siyah', 'Teknik ve kararlı. Koyu perdahlı beton, açık epoksi zemin, siyah eloksal alüminyum.',
+  'Antrasit perdahlı beton · açık gri epoksi zemin · siyah eloksal alüminyum · füme meşe masa',
+  'İnce siyah çerçeveli cam kapı, ince güvenlik çizgisi, boru kol · tabela: cama yapıştırılmış harfler, altında ince çizgi · yatay derzli siyah alüminyum oda kapısı',
+  'Bahnschrift,"Segoe UI",sans-serif', '0px',
+  dict(wall='#5e6064', cwall='#e4e4e2', cback='#eeeeec', cfloor='#c6c7c8', cceil='#f2f2f1', desk='#7a5f45', dframe='#1a1b1d', alu1='#3a3c40', alu2='#1f2023', reader='#f2f2f0', acc='#1d1f22', w='#f5f5f4', t='#151617', L='#fff0d8', glass='#d9e1e4', frost='#eef0f1', ds='#1a1b1d', sg='#1c1d1f', x1='#1d1f22', x2='#1a1b1d', x3='#1d1f22', x4='#2d2f33', x5='#3a3c40', x6='#9a9ea3'),
+  {}, ('none', 0)),
+ ('d4', 'Kalıp izli beton · şampanya', 'Sıcak ve saygın. Ahşap kalıp izli beton, büyük porselen karo, şampanya alüminyum.',
+  'Ahşap kalıp izli beton · porselen karo zemin · şampanya eloksal alüminyum · meşe masa',
+  'Çerçevesiz cam, buzlu geçişli güvenlik bandı, boru kol · tabela: şampanya alüminyum plaka · düz şampanya alüminyum oda kapısı',
+  '"Segoe UI",sans-serif', '10px',
+  dict(wall='#b4ada3', cwall='#ebe7e0', cback='#f2efe9', cfloor='#cbc4b9', cceil='#f5f3ef', desk='#c49a68', dframe='#4a4236', alu1='#ddd1b8', alu2='#a89a7c', reader='#cfc3a8', acc='#6b5536', w='#f6f4f0', t='#221d16', L='#ffeccc', glass='#e0e7e6', frost='#f3f1ec', ds='#241e17', sg='#2a231a', x1='#6b5536', x2='#a89a7c', x3='#6b5536', x4='#c2b69b', x5='#ddd1b8', x6='#8d8169'),
+  {'alu1': '#b0a387', 'alu2': '#857759', 'x2': '#8f8264', 'sg': '#1f1912'}, ('tiles', 60)),
+ ('d5', 'Kamu kırmızısı', 'Resmî ve tanıdık. Açık perdahlı beton, vinil zemin, kurum kırmızısı küçük vurgular.',
+  'Açık perdahlı beton · vinil zemin · doğal alüminyum · ceviz masa',
+  'Tam alüminyum çerçeveli cam kapı, alt tekme kayıtı, kırmızı güvenlik çizgisi, D kol · tabela: kırmızı şeritli alüminyum plaka · üstünde hareket sensörlü mekanizma · gözetleme camlı oda kapısı',
+  '"Segoe UI",sans-serif', '4px',
+  dict(wall='#d3d2ce', cwall='#eeeeec', cback='#f5f5f3', cfloor='#bfc1c2', cceil='#f7f7f6', desk='#6d4a32', dframe='#4a4f55', alu1='#e0e3e6', alu2='#a9afb5', reader='#151618', acc='#b3202a', w='#f7f7f6', t='#1b1c1e', L='#fff2de', glass='#dde7ea', frost='#f1f3f4', ds='#1c1e21', sg='#1c1e21', x1='#b3202a', x2='#b9c0c6', x3='#b3202a', x4='#c3c9ce', x5='#e0e3e6', x6='#8a9097'),
+  {'alu1': '#b7bcc1', 'alu2': '#8a9096', 'x3': '#d0303a'}, ('tiles', 100)),
+ ('d6', 'Veri merkezi', 'Bilgi işlemin kendi dili. Brüt beton, yükseltilmiş döşeme karoları, siyah alüminyum ve mavi LED çizgiler.',
+  'Brüt beton · yükseltilmiş döşeme karosu · siyah eloksal alüminyum · ceviz masa',
+  'Çerçevesiz cam, buzlu güvenlik bandı · tabela: gece arkadan aydınlanan beyaz panel · mekanizmanın altında ve süpürgelikte mavi LED çizgi · dikey camlı oda kapısı',
+  '"Segoe UI Variable Display","Segoe UI",sans-serif', '8px',
+  dict(wall='#8d8f93', cwall='#e1e3e6', cback='#eceef1', cfloor='#6a6f76', cceil='#f1f2f4', desk='#6b4a33', dframe='#15171a', alu1='#2e3135', alu2='#17191c', reader='#0d0e10', acc='#2563c9', w='#f4f5f7', t='#12151a', L='#e8f0ff', glass='#d6e1e8', frost='#ffffff', ds='#15181d', sg='#15181d', x1='#2e3135', x2='#1b1d20', x3='#2563c9', x4='#2a2d31', x5='#fbfbfa', x6='#2563c9'),
+  {'x5': '#f3f6fa', 'acc': '#4f8bff', 'sg': '#15181d'}, ('tiles', 60)),
+ ('d7', 'Kumlanmış beton · bronz', 'Ağırbaşlı ve kalıcı. Kumlanmış beton, koyu granit zemin, bronz eloksal alüminyum.',
+  'Kumlanmış beton · koyu granit zemin · bronz eloksal alüminyum · ceviz masa',
+  'İnce bronz çerçeveli cam kapı, güvenlik noktaları, boru kol · tabela: camdan aralıklı, gölge düşüren bronz harfler · yatay derzli bronz oda kapısı',
+  'Bahnschrift,"Segoe UI",sans-serif', '2px',
+  dict(wall='#a8a39b', cwall='#e6e2db', cback='#efebe5', cfloor='#57544f', cceil='#f3f1ed', desk='#5e4130', dframe='#2e261e', alu1='#75614b', alu2='#4c3f31', reader='#75614b', acc='#7a5b3a', w='#f4f2ee', t='#1f1a15', L='#ffe3b8', glass='#dbe3e2', frost='#eef0ee', ds='#221c16', sg='#3a2d21', x1='#7a5b3a', x2='#5d4b39', x3='#7a5b3a', x4='#6e5a45', x5='#8f7a60', x6='#9c8b75'),
+  {}, ('tiles', 60)),
+ ('d8', 'Sıcak beton · koyu yeşil', 'Sakin ve davetkâr. Sıcak tonlu beton paneller, cilalı beton zemin, koyu yeşil vurgu.',
+  'Sıcak tonlu beton panel · cilalı beton zemin · doğal alüminyum · açık meşe masa',
+  'Çerçevesiz cam, iki şerit güvenlik bandı, D kol · tabela: boydan buzlu cam bant, koyu yeşil yazı · düz alüminyum oda kapısı',
+  '"Segoe UI",sans-serif', '12px',
+  dict(wall='#c3bbb0', cwall='#ede9e2', cback='#f4f1ec', cfloor='#b6afa5', cceil='#f6f4f0', desk='#d0ad7f', dframe='#474a46', alu1='#dfe1e2', alu2='#abb0b3', reader='#f4f4f2', acc='#2f5544', w='#f6f5f1', t='#1b211d', L='#ffeccc', glass='#dee8e4', frost='#f3f4f1', ds='#1d2420', sg='#23382e', x1='#2f5544', x2='#8d9396', x3='#2f5544', x4='#bfc4c7', x5='#dfe1e2', x6='#9aa09c'),
+  {'sg': '#eef2ee'}, ('tiles', 120)),
+ ('d9', 'Yönlendirme', 'Kamu binalarının yön bulma dili. Brüt betonda sarı yön şeridi, lacivert tabela, okunaklı yazı.',
+  'Brüt beton ve göz hizasında yön şeridi · vinil zemin · doğal alüminyum · dişbudak masa',
+  'Tam alüminyum çerçeveli cam kapı, sarı güvenlik çizgisi, D kol · tabela: sarı şeritli lacivert panel · sensörlü mekanizma · gözetleme camlı oda kapısı',
+  '"Segoe UI",sans-serif', '4px',
+  dict(wall='#c6c5c1', cwall='#ecedee', cback='#f4f5f6', cfloor='#b8bcc0', cceil='#f7f8f8', desk='#d8c19d', dframe='#3e4652', alu1='#dde1e5', alu2='#a8b0b8', reader='#dfe2e5', acc='#1d4e89', w='#f6f7f8', t='#141c27', L='#f8f6ff', glass='#dbe6ec', frost='#eef2f5', ds='#18212c', sg='#ffffff', x1='#1d4e89', x2='#3b4148', x3='#e3a92b', x4='#bcc3ca', x5='#dde1e5', x6='#8a939c'),
+  {'x1': '#1a4a82', 'x3': '#e3a92b'}, ('tiles', 100)),
+ ('d10', 'Minimal beyaz beton', 'En sade hâli. Açık renk perdahlı beton, açık terrazzo, ince harfler ve bol ışık.',
+  'Açık perdahlı beton · açık terrazzo zemin · doğal alüminyum · açık meşe masa',
+  'Çerçevesiz cam, güvenlik noktaları, yassı kol · tabela: cama ince, aralıklı harfler · dikey camlı oda kapısı',
+  SEGOE, '999px',
+  dict(wall='#e1e0dc', cwall='#f1f0ed', cback='#f7f6f4', cfloor='#e0ddd6', cceil='#faf9f7', desk='#dcc4a0', dframe='#5a5e63', alu1='#e6e8ea', alu2='#b8bdc2', reader='#fbfbfa', acc='#2b2f36', w='#fafaf8', t='#1c1f24', L='#fff3e2', glass='#e1eaed', frost='#f6f7f6', ds='#1e2126', sg='#2b2f36', x1='#2b2f36', x2='#50555c', x3='#2b2f36', x4='#c5cacf', x5='#e6e8ea', x6='#9aa0a6'),
+  {}, ('tiles', 80)),
+]
