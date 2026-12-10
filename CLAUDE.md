@@ -172,5 +172,5 @@ Birden çok pencere aynı sayfadayken SVG kimlikleri pencere başına `_w{i}` ek
 | yönlendirme v1 (4 tabela senaryosu, yalnızca yerel) | `tasarim/kapi-yonlendirme-v1.html`; kaynaklar `uretec/eski/yonlendirme-v1/` |
 | marmara10 v1 (logo kilidi + karekod, yalnızca yerel) | `tasarim/kapi-marmara10-v1.html`; üretici kaynakları `uretec/eski/marmara-v1/` |
 
-**Çalışma sayfası:** `kapi-marmara-yon.html` (Marmara on tasarım + yönlendirme panosu A; `python uret.py tasarimlar_marmara_yon.py ../kapi-marmara-yon.html`). Tabelasız Marmara çalışma kopyası: `kapi-marmara-rev.html`. (yalnızca yerel; kullanıcı logolu sayfaları şimdilik proje içinde tutmak istiyor, artifact olarak yayınlama).
+**Çalışma sayfası:** `kapi-marmara-yon.html` (Marmara on tasarım + yönlendirme panosu A; `python uret.py tasarimlar_marmara_yon.py ../kapi-marmara-yon.html`). Tabelasız Marmara çalışma kopyası: `kapi-marmara-rev.html`. (artifact olarak yayınlama). Proje herkese açık GitHub deposunda: https://github.com/ensareminkuzu/bidb-kapi (dal `main`; 2026-12-11'de kullanıcı isteğiyle açıldı). Push yalnızca kullanıcı isteyince.
 Önceki kamu10 artifactı (logosuz): https://claude.ai/artifact/QREgg4hnz5ejmckp8Mc1x6
